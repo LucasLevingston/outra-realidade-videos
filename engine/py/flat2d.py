@@ -198,6 +198,7 @@ CAST = {
     'p1':   dict(skin='d', hair='short', hc='#5a3a22', shirt='#ffb347', pants='#3c3c5a', shoe='#1d1a26'),
     'p2':   dict(skin='c', hair='short', hc='#1d1a26', shirt='#5fc3a8', pants='#3c3c5a', shoe='#1d1a26'),
     'p3':   dict(skin='b', hair='bob', hc='#e0b040', shirt='#e85d4a', pants='#3c3c5a', shoe='#1d1a26'),
+    'sonia': dict(skin='b', hair='bob', hc='#5a3018', shirt='#9fd0f0', pants='#9fd0f0', shoe='#ff8fb8'),  # pijama azul-claro + sandália rosa
 }
 
 def _arm(x0, y0, pts, col, skin):
@@ -219,6 +220,8 @@ ARMS = {  # (esquerdo, direito) — pontos a partir dos ombros (-92,-395) e (92,
     'hug':     ([(-140, -330), (-30, -320)], [(140, -330), (30, -320)]),
     'cheer':   ([(-150, -480), (-140, -620)], [(120, -300), (125, -215)]),
     'temple':  ([(-170, -470), (-120, -600)], [(170, -470), (120, -600)]),
+    'knock':   ([(-120, -300), (-125, -215)], [(190, -400), (250, -470)]),
+    'run':     ([(-150, -330), (-215, -250)], [(160, -470), (235, -540)]),
 }
 
 def _hair(kind, hc, cy):
@@ -246,15 +249,21 @@ def _face(cid, face, cy, glasses):
         eyes = (f'<path d="M-68,{ey + 4} Q-50,{ey - 16} -32,{ey + 4}" fill="none" stroke="{OL}" stroke-width="9" stroke-linecap="round"/>'
                 f'<path d="M32,{ey + 4} Q50,{ey - 16} 68,{ey + 4}" fill="none" stroke="{OL}" stroke-width="9" stroke-linecap="round"/>')
     else:
-        r = 17 if face == 'surprise' else 14
-        eyes = (f'<circle cx="-50" cy="{ey}" r="{r}" fill="{OL}"/><circle cx="50" cy="{ey}" r="{r}" fill="{OL}"/>'
-                f'<circle cx="-45" cy="{ey - 5}" r="5" fill="#fff"/><circle cx="55" cy="{ey - 5}" r="5" fill="#fff"/>')
+        r = 17 if face in ('surprise', 'creepy') else 14
+        if face == 'creepy':
+            eyes = (f'<circle cx="-50" cy="{ey}" r="30" fill="#fff" stroke="{OL}" stroke-width="6"/><circle cx="50" cy="{ey}" r="30" fill="#fff" stroke="{OL}" stroke-width="6"/>'
+                    f'<circle cx="-50" cy="{ey}" r="11" fill="{OL}"/><circle cx="50" cy="{ey}" r="11" fill="{OL}"/>')
+        if face != 'creepy':
+            eyes = (f'<circle cx="-50" cy="{ey}" r="{r}" fill="{OL}"/><circle cx="50" cy="{ey}" r="{r}" fill="{OL}"/>'
+                    f'<circle cx="-45" cy="{ey - 5}" r="5" fill="#fff"/><circle cx="55" cy="{ey - 5}" r="5" fill="#fff"/>')
     my = cy + 78
     closed = {'happy': f'<path d="M-40,{my - 8} Q0,{my + 30} 40,{my - 8}" fill="#7a2a3a" stroke="{OL}" stroke-width="7" stroke-linejoin="round"/>',
               'laugh': f'<path d="M-52,{my - 14} Q0,{my + 52} 52,{my - 14}Z" fill="#7a2a3a" stroke="{OL}" stroke-width="7"/><path d="M-26,{my + 14} Q0,{my + 32} 26,{my + 14}" fill="#e86a7a"/>',
               'surprise': f'<ellipse cx="0" cy="{my + 4}" rx="24" ry="30" fill="#7a2a3a" stroke="{OL}" stroke-width="7"/>',
               'worried': f'<path d="M-32,{my + 8} Q-16,{my - 6} 0,{my + 6} Q16,{my + 16} 32,{my + 2}" fill="none" stroke="{OL}" stroke-width="8" stroke-linecap="round"/>',
               'sleepy': f'<path d="M-22,{my + 4} L22,{my + 4}" stroke="{OL}" stroke-width="8" stroke-linecap="round"/>',
+              'creepy': f'<path d="M-62,{my - 12} Q0,{my + 40} 62,{my - 12} Z" fill="#fff" stroke="{OL}" stroke-width="7" stroke-linejoin="round"/>'
+                        + ''.join(f'<line x1="{x}" y1="{my - 10}" x2="{x}" y2="{my + 14}" stroke="{OL}" stroke-width="4"/>' for x in (-36, -12, 12, 36)),
               }.get(face, f'<path d="M-34,{my - 2} Q0,{my + 22} 34,{my - 2}" fill="none" stroke="{OL}" stroke-width="8" stroke-linecap="round"/>')
     opn = f'<ellipse cx="0" cy="{my + 6}" rx="34" ry="26" fill="#7a2a3a" stroke="{OL}" stroke-width="7"/><ellipse cx="0" cy="{my + 18}" rx="18" ry="9" fill="#e86a7a"/>'
     if face == 'sleepy':
@@ -297,6 +306,13 @@ def char(cid, who, x, y, scale=1.0, pose='hang', face='neutral', flip=False, pro
     extras = ''
     if 'sunglasses' in props:
         extras += f'<rect x="-100" y="{cy - 22}" width="200" height="54" rx="22" fill="{OL}"/><rect x="-80" y="{cy - 14}" width="60" height="8" rx="4" fill="#fff" opacity=".5"/>'
+    if 'pajama' in props:
+        torso += ''.join(f'<circle cx="{x}" cy="{y}" r="11" fill="#fff" opacity=".85"/>' for x, y in ((-60, -380), (10, -400), (70, -360), (-40, -300), (40, -280), (-70, -240), (60, -230)))
+        legs += ''.join(f'<circle cx="{x}" cy="{y}" r="9" fill="#fff" opacity=".85"/>' for x, y in ((-42, -170), (-48, -90), (42, -140), (40, -60)))
+    if 'eyebags' in props:
+        extras += f'<path d="M-82,{cy + 32} Q-50,{cy + 52} -18,{cy + 32}" fill="none" stroke="#7a5aa0" stroke-width="7" stroke-linecap="round" opacity=".8"/><path d="M18,{cy + 32} Q50,{cy + 52} 82,{cy + 32}" fill="none" stroke="#7a5aa0" stroke-width="7" stroke-linecap="round" opacity=".8"/>'
+    if 'messy' in props:
+        extras += ''.join(f'<path d="M{x},{cy - 140} q{d},-60 {d * 2},-20" fill="none" stroke="#5a3018" stroke-width="12" stroke-linecap="round"/>' for x, d in ((-60, -18), (-10, 14), (40, 20), (90, 16)))
     if 'pimple' in props:
         extras += f'<circle cx="38" cy="{cy - 70}" r="17" fill="#e8483a" stroke="{OL}" stroke-width="5"/><circle cx="33" cy="{cy - 75}" r="5" fill="#fff" opacity=".7"/>'
     if 'helmet' in props:
@@ -530,6 +546,42 @@ def wall_svg(label='CIDADE PARTICULAR'):
                f'<line x1="0" y1="1150" x2="{W}" y2="1150" stroke="{OL}" stroke-width="10"/>{wire}'
                + (f'<rect x="250" y="1230" width="580" height="120" rx="16" fill="#22213a" stroke="#ffd23f" stroke-width="8"/>'
                f'<text x="540" y="1308" font-family="Pop" font-size="54" text-anchor="middle" fill="#ffd23f">{esc(label)}</text>' if label else ''))
+
+def streak_icon(size=220, n=None):
+    """Ícone ORIGINAL do app de idiomas do vídeo (não é a marca): balão de fala verde com chama laranja."""
+    num = f'<text x="100" y="196" font-family="Pop" font-size="40" text-anchor="middle" fill="#fff" stroke="{OL}" stroke-width="8" paint-order="stroke">{esc(n)}</text>' if n else ''
+    return (f'<svg viewBox="0 0 200 210" width="{size}" height="{size * 1.05:.0f}">'
+            f'<rect x="8" y="8" width="184" height="150" rx="44" fill="#58cc02" stroke="{OL}" stroke-width="8"/>'
+            f'<path d="M50,150 L40,190 L92,154Z" fill="#58cc02" stroke="{OL}" stroke-width="8" stroke-linejoin="round"/>'
+            f'<rect x="20" y="20" width="160" height="36" rx="18" fill="#fff" opacity=".25"/>'
+            f'<path d="M100,32 C126,62 140,80 136,108 C132,134 116,146 100,146 C80,146 62,132 62,108 C62,90 72,78 82,66 C84,84 90,92 98,94 C94,72 96,52 100,32Z" fill="#ff9600" stroke="{OL}" stroke-width="7" stroke-linejoin="round"/>'
+            f'<path d="M100,92 C112,106 118,116 114,128 C110,138 104,142 100,142 C92,142 86,136 86,126 C86,116 94,106 100,92Z" fill="#ffd23f"/>{num}</svg>')
+
+def fridge_svg(scale=1.0, open_=True):
+    """Geladeira aberta, vazia, só com um pote de mostarda."""
+    w = 460 * scale; h = 820 * scale
+    inner = (f'<rect x="60" y="40" width="300" height="720" rx="18" fill="#eaf6ff" stroke="{OL}" stroke-width="8"/>'
+             + ''.join(f'<rect x="70" y="{y}" width="280" height="12" fill="#bcd8ec" stroke="{OL}" stroke-width="4"/>' for y in (230, 420, 600))
+             + f'<rect x="80" y="60" width="260" height="20" rx="8" fill="#fff" opacity=".9"/>'
+             f'<rect x="180" y="350" width="64" height="70" rx="10" fill="#ffd23f" stroke="{OL}" stroke-width="6"/><rect x="190" y="326" width="44" height="26" rx="6" fill="#e8483a" stroke="{OL}" stroke-width="5"/>'
+             f'<text x="212" y="396" font-family="Pop" font-size="18" text-anchor="middle" fill="{OL}">MOST.</text>')
+    door = f'<path d="M360,40 L450,90 L450,710 L360,760Z" fill="#dfe6ee" stroke="{OL}" stroke-width="8"/><rect x="380" y="330" width="16" height="120" rx="8" fill="#9aa3b8" stroke="{OL}" stroke-width="5"/>' if open_ else ''
+    glow = '<path d="M60,40 L0,820 L460,820 L360,760Z" fill="#fff6c8" opacity=".22"/>' if open_ else ''
+    return (f'<svg viewBox="0 0 460 820" width="{w:.0f}" height="{h:.0f}">{glow}'
+            f'<rect x="40" y="20" width="340" height="770" rx="30" fill="#c9d4e0" stroke="{OL}" stroke-width="9"/>{inner}{door}</svg>')
+
+def sandal_svg(scale=1.0):
+    """Sandália infantil rosa com brilhinho (genérica, sem personagem)."""
+    w = 300 * scale; h = 160 * scale
+    return (f'<svg viewBox="0 0 300 160" width="{w:.0f}" height="{h:.0f}">'
+            f'<path d="M20,120 Q20,80 80,78 L240,70 Q290,72 285,110 Q280,140 230,140 L60,146 Q20,146 20,120Z" fill="#ff8fb8" stroke="{OL}" stroke-width="7"/>'
+            f'<path d="M90,96 Q140,20 200,92" fill="none" stroke="{OL}" stroke-width="22" stroke-linecap="round"/><path d="M90,96 Q140,20 200,92" fill="none" stroke="#ff5fa0" stroke-width="12" stroke-linecap="round"/>'
+            f'<path d="M145,40 l8,-20 l8,20 l20,8 l-20,8 l-8,20 l-8,-20 l-20,-8Z" fill="#fff6a8" stroke="{OL}" stroke-width="4"/></svg>')
+
+def wifi_x(size=260):
+    return (f'<svg viewBox="0 0 200 200" width="{size}" height="{size}"><circle cx="100" cy="100" r="94" fill="#22213a" stroke="#f4f0e8" stroke-width="8"/>'
+            + ''.join(f'<path d="M{100 - r},{130 - r * .55} Q100,{130 - r * 1.25} {100 + r},{130 - r * .55}" fill="none" stroke="#9aa3b8" stroke-width="14" stroke-linecap="round"/>' for r in (30, 56, 80))
+            + f'<circle cx="100" cy="140" r="12" fill="#9aa3b8"/><path d="M60,60 L140,140 M140,60 L60,140" stroke="#e8483a" stroke-width="18" stroke-linecap="round"/></svg>')
 
 ICONS = {
     'phone': f'<svg viewBox="0 0 100 100" width="110" height="110"><rect x="28" y="8" width="44" height="84" rx="10" fill="#2a2840" stroke="{OL}" stroke-width="5"/><rect x="34" y="18" width="32" height="58" rx="4" fill="#7fe0c0"/><path d="M8,30 Q2,50 8,70" fill="none" stroke="#e8483a" stroke-width="6" stroke-linecap="round"/><path d="M92,30 Q98,50 92,70" fill="none" stroke="#e8483a" stroke-width="6" stroke-linecap="round"/></svg>',
