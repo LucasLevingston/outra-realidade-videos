@@ -2,7 +2,7 @@
 
 Registro dos vídeos longos do canal. A skill `criação-de-videos` (seção 15B) lê este arquivo para escolher o próximo tema e o atualiza depois de agendar.
 
-**Agenda:** 1 vídeo de ~12 min a cada 3 dias (um dia sim, dois não), às **18:00** (America/Sao_Paulo), só no YouTube (16:9, 11–13 min, 3 a 4 capítulos). Datas a partir de 2026-11-12: 12/11, 15/11, 18/11, 21/11…
+**Agenda:** 1 vídeo de ~12 min por semana, toda quarta-feira, às **18:00** (America/Sao_Paulo), só no YouTube (16:9, 11–13 min, 3 a 4 capítulos).
 **Status:** `ideia` → `agendado` (com data e link do Metricool) → `publicado`.
 **Check:** ⬜ = ainda não feito · ✅ = feito (ao agendar, trocar ⬜ por ✅ e mover a linha para "Já criados").
 **Regra:** nunca repetir um longo já feito. O longo é a versão aprofundada de um "E se…", com o mesmo protagonista do começo ao fim. Pode ser um tema que já virou Short (o # entre parênteses aponta para o `temas.md`).
@@ -20,7 +20,7 @@ Registro dos vídeos longos do canal. A skill `criação-de-videos` (seção 15B
 
 | ✓ | # | Tema | Short ligado | Capítulos sugeridos | Status |
 |---|---|---|---|---|---|
-| ⬜ | L20 | E se a sua beleza dobrasse todo dia? (**próximo: 18/11 18:00**, roteiro de referência do usuário em `projetos/longo-beleza-dobra/REFERENCIA.md`, seguir obrigatoriamente) | — | Dia 0, o menino invisível · Dias 1 a 4, a nota sobe · Dias 5 e 6, acima de 10 · O que não dobra | ideia |
+| ⬜ | L20 | E se a sua beleza dobrasse todo dia? (**próximo: 09/12 18:00**, roteiro de referência do usuário em `projetos/longo-beleza-dobra/REFERENCIA.md`, seguir obrigatoriamente) | — | Dia 0, o menino invisível · Dias 1 a 4, a nota sobe · Dias 5 e 6, acima de 10 · O que não dobra | ideia |
 | ⬜ | L21 | E se você fosse o último homem da Terra? (roteiro de referência do usuário em `projetos/longo-ultimo-homem/REFERENCIA.md`, seguir obrigatoriamente) | — | A conta · O homem mais famoso da história · A disputa · Dispensado | ideia |
 | ⬜ | L22 | E se você ouvisse o que toda menina pensa de você? (roteiro de referência do usuário em `projetos/longo-ouvir-pensamentos/REFERENCIA.md`, seguir obrigatoriamente) | — | Dias 1 a 3, a descoberta · A personalidade perfeita e o encontro · O barulho e o vídeo viral · O silêncio | ideia |
 | ⬜ | L23 | E se você fosse imortal? (roteiro de referência do usuário em `projetos/longo-imortal/REFERENCIA.md`, seguir obrigatoriamente) | — | O começo incrível · Todo mundo envelhece · Os cadernos e a Clara · O incêndio e os mil anos | ideia |

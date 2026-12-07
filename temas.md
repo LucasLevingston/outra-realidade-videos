@@ -38,6 +38,8 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 105 | E se o Brasil fosse o país mais capitalista do mundo? (tema do usuário; v2 refeita em 17/11 com linha do tempo dia 1 → 10 anos, ref: https://www.youtube.com/watch?v=9eKPD8sUjYk, `projetos/short-brasil-capitalista`, voz Lucas; v1 em `v1/`) | Dinheiro | agendado | 2026-11-18 12:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=-6564932153129220166) |
 | ✅ | 106 | E se você fosse totalmente viciada em Duolingo? (tema e roteiro do usuário, `projetos/short-duolingo`, voz Lucas; protagonista Sônia; app só com ícone original, sem a coruja nem sons da marca) | Cotidiano/humor | agendado | 2026-12-06 12:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=-2841766393850739820) |
 
+| ✅ | 103 | 4 coisas pra nunca fazer no Enem (roteiro do usuário, `projetos/short-enem`) | Cotidiano/humor | cancelado (a pedido, 2026-12-07) | — | — |
+
 ## Fila prioritária — 1 por dia (pedido do usuário em 07/12/2026)
 
 **Regra da fila:** o canal posta 1 Short por dia, às 12:00 (desde 07/12/2026). Enquanto houver ⬜ aqui, o Short do dia é sempre o primeiro ⬜ desta fila, na ordem do usuário (sem a regra de não repetir categoria). Ao mover a linha para "Já criados", acrescentar `(fila diária)` no fim do tema. Quando a fila acabar, voltar ao backlog normal ("Ideias").
@@ -99,7 +101,6 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 
 | ✓ | # | Tema | Categoria | Status |
 |---|---|---|---|---|
-| ⬜ | 103 | 4 coisas pra nunca fazer no Enem (roteiro do usuário, `projetos/short-enem`) | Cotidiano/humor | ideia |
 | ⬜ | 33 | E se você ouvisse os pensamentos do seu chefe? | Cotidiano/humor | ideia |
 | ⬜ | 34 | E se você fosse o único imune a um vírus zumbi? | Sobrevivência | ideia |
 | ⬜ | 35 | E se você acordasse com todos os superpoderes ao mesmo tempo? | Universos fictícios | ideia |
