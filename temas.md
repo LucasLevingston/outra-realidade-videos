@@ -38,6 +38,63 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 105 | E se o Brasil fosse o país mais capitalista do mundo? (tema do usuário; v2 refeita em 17/11 com linha do tempo dia 1 → 10 anos, ref: https://www.youtube.com/watch?v=9eKPD8sUjYk, `projetos/short-brasil-capitalista`, voz Lucas; v1 em `v1/`) | Dinheiro | agendado | 2026-11-18 12:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=-6564932153129220166) |
 | ✅ | 106 | E se você fosse totalmente viciada em Duolingo? (tema e roteiro do usuário, `projetos/short-duolingo`, voz Lucas; protagonista Sônia; app só com ícone original, sem a coruja nem sons da marca) | Cotidiano/humor | agendado | 2026-12-06 12:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=-2841766393850739820) |
 
+## Fila prioritária — 1 por dia (pedido do usuário em 07/12/2026)
+
+**Regra da fila:** destes temas sai **no máximo 1 Short por dia**, em ordem (o primeiro ⬜ é o próximo), começando pelo primeiro horário livre. Antes de escolher o tema, olhar a data do horário livre que vai ser usado: se em "Já criados" ainda **não** existe nenhuma linha marcada `fila diária` com essa data, pegar o primeiro ⬜ desta fila; se já existe, pegar o primeiro tema do backlog normal ("Ideias"). Ao mover a linha para "Já criados", acrescentar `(fila diária)` no fim do tema. A regra de não repetir a categoria dos 2 últimos vídeos não vale para esta fila (a ordem é a do usuário).
+**Marcas e pessoas reais:** heróis, anime e desenhos de marca (Marvel, DC, Harry Potter, Star Wars, DreamWorks, Minions, Toy Story etc.) viram versões originais e genéricas, sem nomes, uniformes ou logos; pessoas reais viram personagens cartoon genéricos (seção 6 da skill).
+
+| ✓ | # | Tema | Categoria | Status |
+|---|---|---|---|---|
+| ⬜ | 107 | E se Neymar tivesse escolhido o Vasco em vez do Santos? | Esporte | ideia |
+| ⬜ | 108 | E se Messi tivesse nascido no Brasil? | Esporte | ideia |
+| ⬜ | 109 | E se CR7 e Messi tivessem jogado juntos durante toda a carreira? | Esporte | ideia |
+| ⬜ | 110 | E se CR7 e Messi tivessem jogado juntos no Vasco? | Esporte | ideia |
+| ⬜ | 111 | E se o Brasil não fosse conhecido como o país do futebol? | Esporte | ideia |
+| ⬜ | 112 | E se Neymar tivesse jogado no Real Madrid? | Esporte | ideia |
+| ⬜ | 113 | E se Ronaldinho, Ronaldo Fenômeno e Kaká tivessem jogado juntos no auge? | Esporte | ideia |
+| ⬜ | 114 | E se Messi e CR7 fossem brasileiros? | Esporte | ideia |
+| ⬜ | 115 | E se Neymar nunca tivesse saído do Barcelona? | Esporte | ideia |
+| ⬜ | 116 | E se Mbappé tivesse escolhido jogar no Barcelona? | Esporte | ideia |
+| ⬜ | 117 | E se Pelé, Maradona, Messi e CR7 jogassem na mesma época? | Esporte | ideia |
+| ⬜ | 118 | E se o Brasil fosse o país mais rico do mundo? | Dinheiro | ideia |
+| ⬜ | 119 | E se a capital do Brasil ainda fosse o Rio de Janeiro? | História | ideia |
+| ⬜ | 120 | E se o Brasil nunca tivesse sido colonizado por Portugal? | História | ideia |
+| ⬜ | 121 | E se o Brasil tivesse o dobro do seu território? | Realidade alternativa | ideia |
+| ⬜ | 122 | E se a Amazônia fosse transformada na maior cidade sustentável do mundo? | Natureza | ideia |
+| ⬜ | 123 | E se todas as cidades brasileiras tivessem infraestrutura de primeiro mundo? | Sociedade | ideia |
+| ⬜ | 124 | E se pudéssemos voltar ao Brasil dos anos 1980? | Nostalgia | ideia |
+| ⬜ | 125 | E se o Brasil tivesse inventado a internet? | Tecnologia | ideia |
+| ⬜ | 126 | E se MrBeast fosse brasileiro? | Celebridades | ideia |
+| ⬜ | 127 | E se Michael Jackson tivesse nascido no Brasil? | Celebridades | ideia |
+| ⬜ | 128 | E se Elon Musk fosse brasileiro? | Celebridades | ideia |
+| ⬜ | 129 | E se todos os maiores jogadores da história fossem da mesma geração? | Esporte | ideia |
+| ⬜ | 130 | E se Silvio Santos ainda estivesse apresentando seu programa hoje? | Celebridades | ideia |
+| ⬜ | 131 | E se Mr. Bean fosse brasileiro? | Celebridades | ideia |
+| ⬜ | 132 | E se DC e Marvel fizessem um crossover nos cinemas? (versão genérica, heróis originais) | Universos fictícios | ideia |
+| ⬜ | 133 | E se Batman e Homem de Ferro fossem melhores amigos? (versão genérica: bilionário mascarado × gênio de armadura) | Universos fictícios | ideia |
+| ⬜ | 134 | E se Superman e Thor trocassem de universo? (versão genérica: herói alienígena × deus do trovão) | Universos fictícios | ideia |
+| ⬜ | 135 | E se Homem-Aranha e Deadpool tivessem um filme juntos? (versão genérica, heróis originais) | Universos fictícios | ideia |
+| ⬜ | 136 | E se Harry Potter estudasse em Hogwarts com os Vingadores? (versão genérica: escola de magia × time de heróis) | Universos fictícios | ideia |
+| ⬜ | 137 | E se Goku, Naruto e Luffy vivessem no mesmo universo? (versão genérica: lutador, ninja e pirata de anime originais) | Universos fictícios | ideia |
+| ⬜ | 138 | E se Coringa enfrentasse todos os vilões da Marvel? (versão genérica, vilões originais) | Universos fictícios | ideia |
+| ⬜ | 139 | E se Star Wars e Marvel compartilhassem o mesmo universo? (versão genérica: guerra espacial × super-heróis) | Universos fictícios | ideia |
+| ⬜ | 140 | E se todos os personagens da DreamWorks vivessem no mesmo mundo? (versão genérica, bichos e ogros originais) | Universos fictícios | ideia |
+| ⬜ | 141 | E se os Minions fossem brinquedos de Toy Story? (versão genérica: criaturinhas amarelas × brinquedos vivos originais) | Universos fictícios | ideia |
+| ⬜ | 142 | E se Brasil e Estados Unidos fossem um único país? | Realidade alternativa | ideia |
+| ⬜ | 143 | E se todos os países do mundo fossem um só? | Sociedade | ideia |
+| ⬜ | 144 | E se todo mundo falasse o mesmo idioma? | Sociedade | ideia |
+| ⬜ | 6 | E se o dinheiro deixasse de existir amanhã? (antigo #6, puxado pra fila) | Sociedade | ideia |
+| ⬜ | 145 | E se os carros voadores já fossem realidade? | Tecnologia | ideia |
+| ⬜ | 146 | E se a humanidade colonizasse Marte? | Universo | ideia |
+| ⬜ | 147 | E se a tecnologia estivesse 100 anos mais avançada? | Tecnologia | ideia |
+| ⬜ | 148 | E se os robôs fossem cidadãos com os mesmos direitos dos humanos? | Tecnologia | ideia |
+| ⬜ | 149 | E se todas as pessoas acordassem com a aparência de outra pessoa? | Realidade alternativa | ideia |
+| ⬜ | 150 | E se os animais fossem os donos dos humanos? | Natureza | ideia |
+| ⬜ | 151 | E se a gravidade funcionasse ao contrário por um dia? | Ciência | ideia |
+| ⬜ | 152 | E se pudéssemos ver a quantidade de dinheiro de cada pessoa? | Dinheiro | ideia |
+| ⬜ | 153 | E se descobríssemos que estamos dentro de um videogame? | Realidade alternativa | ideia |
+| ⬜ | 154 | E se pudéssemos escolher em qual época viver? | Realidade alternativa | ideia |
+
 ## Ideias (backlog, em ordem de prioridade)
 
 | ✓ | # | Tema | Categoria | Status |
@@ -92,7 +149,6 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ⬜ | 74 | E se você tivesse que sobreviver numa cidade submersa? | Sobrevivência | ideia |
 | ⬜ | 75 | E se você tivesse 100 clones trabalhando pra você? | Realidade alternativa | ideia |
 | ⬜ | 76 | E se você acordasse num mundo feito de blocos? | Universos fictícios | ideia |
-| ⬜ | 6 | E se o dinheiro deixasse de existir amanhã? | Sociedade | ideia |
 | ⬜ | 77 | E se o Endrick ficasse maior que o Messi? | Esporte | ideia |
 | ⬜ | 78 | E se a humanidade descobrisse monstros vivendo no oceano? | Natureza | ideia |
 | ⬜ | 79 | E se seu salário subisse R$ 1.000 toda vez que você dormisse? | Cotidiano/humor | ideia |
@@ -128,3 +184,5 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 ## Ideias da lista que não entraram
 
 Repetidas ou parecidas com temas que já existem: humanos desaparecerem por 24 h (#1), Padrinhos Mágicos (#24), Lua desaparecer (#3), Sol apagar (#15), dinossauros (#14), gravidade sumir por 10 s (≈ #12), um mês sem celular (≈ #16) e Brasil campeão em 98 (coberto por #31). Fora também: Thanos/estalo, Batman com poderes do Superman, Homem-Aranha bilionário e Naruto (dependem do personagem da marca), GTA 6 como tema geral (tema do canal LUNEX) e "investir R$ 500 por mês por 30 anos" (é conta real, não ficção). Exceção: os roteiros de GTA 6 #100 e #101 foram enviados pelo próprio usuário e entraram a pedido dele (o #100 foi refeito a partir do vídeo de referência e o roteiro antigo saiu do repositório).
+
+Da fila de 07/12/2026 ficou fora "E se o Brasil tivesse vencido todas as Copas do Mundo?" (já criado, #31). "E se o dinheiro deixasse de existir?" já estava no backlog como #6 e foi puxado pra fila.
