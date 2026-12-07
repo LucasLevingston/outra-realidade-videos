@@ -40,7 +40,7 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 
 ## Fila prioritária — 1 por dia (pedido do usuário em 07/12/2026)
 
-**Regra da fila:** destes temas sai **no máximo 1 Short por dia**, em ordem (o primeiro ⬜ é o próximo), começando pelo primeiro horário livre. Antes de escolher o tema, olhar a data do horário livre que vai ser usado: se em "Já criados" ainda **não** existe nenhuma linha marcada `fila diária` com essa data, pegar o primeiro ⬜ desta fila; se já existe, pegar o primeiro tema do backlog normal ("Ideias"). Ao mover a linha para "Já criados", acrescentar `(fila diária)` no fim do tema. A regra de não repetir a categoria dos 2 últimos vídeos não vale para esta fila (a ordem é a do usuário).
+**Regra da fila:** o canal posta 1 Short por dia, às 12:00 (desde 07/12/2026). Enquanto houver ⬜ aqui, o Short do dia é sempre o primeiro ⬜ desta fila, na ordem do usuário (sem a regra de não repetir categoria). Ao mover a linha para "Já criados", acrescentar `(fila diária)` no fim do tema. Quando a fila acabar, voltar ao backlog normal ("Ideias").
 **Marcas e pessoas reais:** heróis, anime e desenhos de marca (Marvel, DC, Harry Potter, Star Wars, DreamWorks, Minions, Toy Story etc.) viram versões originais e genéricas, sem nomes, uniformes ou logos; pessoas reais viram personagens cartoon genéricos (seção 6 da skill).
 
 | ✓ | # | Tema | Categoria | Status |
