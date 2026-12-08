@@ -187,6 +187,8 @@ def bg_room(kind='bedroom', light='day'):
 SKIN = {'a': '#c98a5e', 'b': '#e0a878', 'c': '#8d5a3b', 'd': '#f2c49b'}
 CAST = {
     'caio': dict(skin='a', hair='curly', hc='#1d1a26', shirt='#4a9be8', pants='#2f3a66', shoe='#1d1a26'),
+    'rafa': dict(skin='b', hair='short', hc='#3a2618', shirt='#3a3a4e', pants='#2a2a3a', shoe='#ffffff'),
+    'chefe': dict(skin='c', hair='short', hc='#9a96a8', shirt='#2a2a3a', pants='#2a2a3a', shoe='#1d1a26', glasses=True),
     'mae':  dict(skin='b', hair='bun', hc='#b9b4c4', shirt='#8f6cc9', pants='#5a4688', shoe='#3a2a4a', glasses=True),
     'tia':  dict(skin='c', hair='bigcurly', hc='#8a3a2e', shirt='#ef6fa2', pants='#6a3a5a', shoe='#3a2a4a', glasses=True, earrings=True),
     'beto': dict(skin='b', hair='short', hc='#3a2616', shirt='#2fbf71', pants='#2f3a66', shoe='#1d1a26'),
@@ -746,7 +748,7 @@ class Comp:
         for j, (w, a, b) in enumerate(words):
             nxt = words[j + 1][1] if j + 1 < len(words) else b + 0.35
             end = min(nxt - 0.01, b + 0.35) if j + 1 < len(words) else b + 0.35
-            if end - a < 0.06: continue
+            if end - a < 0.06: end = a + 0.06  # palavra ultracurta do ASR: exibe 2 quadros em vez de sumir
             i = s.nid('w'); key = ' key' if w.upper().strip('?!.,') in K else ''
             s.els.append(f'<div id="{i}" class="clip word{key}" style="top:{y}px" data-start="{a:.3f}" data-duration="{end - a:.3f}">{esc(w.upper())}</div>')
             s.tl.append(f'tl.fromTo("#{i}",{{scale:1.2}},{{scale:1,duration:0.13,ease:"power2.out"}},{a:.3f});')
@@ -769,8 +771,8 @@ class Comp:
                + '\n'.join(s.els) +
                '<script src="assets/gsap.min.js"></script><script>const tl = gsap.timeline({ paused: true });\n' + '\n'.join(s.tl) +
                f'\ntl.set({{}}, {{}}, {s.total});window.__timelines = window.__timelines || {{}};window.__timelines["root"] = tl;</script></div></body></html>')
-        open(os.path.join(out, 'index.html'), 'w').write(doc)
-        json.dump({'name': os.path.basename(s.proj.rstrip('/'))}, open(os.path.join(out, 'hyperframes.json'), 'w'))
+        open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
+        json.dump({'name': os.path.basename(s.proj.rstrip('/'))}, open(os.path.join(out, 'hyperframes.json'), 'w', encoding='utf-8'))
         print(f'flat2d: {len(s.els)} elementos, {len(s.scenes)} cenas, {s.total:.2f}s -> {out}/index.html')
 
     def mix(s, music):
@@ -827,7 +829,7 @@ class Comp:
             c = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux64/chrome')) or [x for x in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(x)]
             if c: env['HYPERFRAMES_BROWSER_PATH'] = c[-1]
         raw = out_mp4 + '.video.mp4'
-        cmd = ['npx', '--prefix', HF_DIR, 'hyperframes', 'render', os.path.abspath(hf), '-o', os.path.abspath(raw), '-q', 'delivery', '-w', str(workers), '--no-browser-gpu']
+        cmd = [('npx.cmd' if sys.platform == 'win32' else 'npx'), '--prefix', HF_DIR, 'hyperframes', 'render', os.path.abspath(hf), '-o', os.path.abspath(raw), '-q', 'delivery', '-w', str(workers), '--no-browser-gpu']
         print(' '.join(cmd), flush=True); subprocess.run(cmd, check=True, env=env, cwd=HF_DIR)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-i', os.path.join(s.proj, 'mix', 'mix.wav'), '-map', '0:v', '-map', '1:a', '-vf', 'noise=alls=5:allf=t', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p',
                         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-shortest', out_mp4], check=True)

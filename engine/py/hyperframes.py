@@ -252,7 +252,7 @@ def render(proj, out_mp4):
         c = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux64/chrome'))  # só existe na nuvem; no computador o HyperFrames acha o Chrome sozinho
         c = c or [x for x in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(x)]
         if c: env['HYPERFRAMES_BROWSER_PATH'] = c[-1]
-    cmd = ['npx', '--prefix', HF_DIR, 'hyperframes', 'render', os.path.abspath(hf), '-o', os.path.abspath(out_mp4), '-q', 'delivery', '-w', '2', '--no-browser-gpu']
+    cmd = [('npx.cmd' if sys.platform == 'win32' else 'npx'), '--prefix', HF_DIR, 'hyperframes', 'render', os.path.abspath(hf), '-o', os.path.abspath(out_mp4), '-q', 'delivery', '-w', '2', '--no-browser-gpu']
     print(' '.join(cmd), flush=True)
     subprocess.run(cmd, check=True, env=env, cwd=HF_DIR)
     # o render do HyperFrames remixa/normaliza o áudio (saiu ~3 dB acima): troca pelo mix original do longaudio.py,
@@ -265,11 +265,13 @@ def render(proj, out_mp4):
 
 
 def setup():
+    npm = 'npm.cmd' if sys.platform == 'win32' else 'npm'  # subprocess não resolve .cmd no Windows
+    npx = 'npx.cmd' if sys.platform == 'win32' else 'npx'
     os.makedirs(HF_DIR, exist_ok=True)
     if not os.path.exists(os.path.join(HF_DIR, 'package.json')):
-        subprocess.run(['npm', 'init', '-y'], cwd=HF_DIR, check=True, capture_output=True)
-    subprocess.run(['npm', 'install', '-s', 'hyperframes@0.9.39', 'gsap@3'], cwd=HF_DIR, check=True)
-    subprocess.run(['npx', 'hyperframes', 'telemetry', 'disable'], cwd=HF_DIR, capture_output=True)
+        subprocess.run([npm, 'init', '-y'], cwd=HF_DIR, check=True, capture_output=True)
+    subprocess.run([npm, 'install', '-s', 'hyperframes@0.9.39', 'gsap@3'], cwd=HF_DIR, check=True)
+    subprocess.run([npx, 'hyperframes', 'telemetry', 'disable'], cwd=HF_DIR, capture_output=True)
     print('hyperframes: pronto em', HF_DIR)
 
 

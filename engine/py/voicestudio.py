@@ -9,16 +9,17 @@ import sys, os, re, subprocess, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(HERE, '..', 'vozes', 'lucas.wav')
 REF_TXT = open(os.path.join(HERE, '..', 'vozes', 'lucas.txt')).read().strip()
-SRC = os.path.expanduser('~/.cache/voicestudio-src')
 PARAMS = ['--num_step', '32', '--guidance_scale', '2.0', '--speed', '1.0']   # fixo: não mudar (2,6 palavras/s medido em 16/11/2026)
 
 def setup():
     pip = [sys.executable, '-m', 'pip', 'install', '--break-system-packages', '-q']
     subprocess.run(pip + ['torch', 'torchaudio'], check=True)
-    subprocess.run(pip + ['transformers>=5.10.0', 'accelerate', 'pydub', 'audioop-lts', 'soundfile', 'numpy', 'huggingface_hub>=1.7', 'hf-xet', 'num2words'], check=True)
-    if not os.path.exists(SRC):
-        subprocess.run(['git', 'clone', '-q', '--depth', '1', 'https://github.com/debpalash/VoiceStudio.git', SRC], check=True)
-    subprocess.run(pip + ['--no-deps', SRC], check=True)
+    _deps = ['transformers>=5.10.0', 'accelerate', 'pydub', 'soundfile', 'numpy', 'huggingface_hub>=1.7', 'hf-xet', 'num2words']
+    if sys.platform != 'win32': _deps.append('audioop-lts')  # só existe p/ Linux; no Windows o audioop ainda é stdlib
+    subprocess.run(pip + _deps, check=True)
+    # O repositório debpalash/VoiceStudio não existe mais (404); o pacote omnivoice é o upstream
+    # k2-fsa/OmniVoice que ele vendia — instalar do PyPI (mesmo módulo e mesmo CLI).
+    subprocess.run(pip + ['omnivoice'], check=True)
     subprocess.run([sys.executable, '-c', 'from omnivoice.models.omnivoice import OmniVoice; print("voicestudio: pronto")'], check=True)
 
 def clean(txt):
