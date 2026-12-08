@@ -46,6 +46,37 @@ def bg_navy(c='#232657'):
     return svg(f'<defs><radialGradient id="{g}" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#2e3270"/><stop offset="1" stop-color="{c}"/></radialGradient></defs>'
                f'<rect width="{W}" height="{H}" fill="url(#{g})"/>')
 
+
+def bg_stadium(light='day', seed=7):
+    """Estadio de futebol (Sao Januario): ceu, arquibancada com torcida, gramado com listras e linhas. light: day | sunset | night"""
+    skies = {'day': ('#7fd0f5', '#c5ecfb', '#ffe36a'), 'sunset': ('#f07a6a', '#ffc58a', '#fff0b0'), 'night': ('#1b1840', '#43317a', '#fff3c4')}
+    s1, s2, sun = skies[light]
+    rng = np.random.default_rng(seed)
+    g = gid('st')
+    crowd_cols = ['#e8483a', '#ffd23f', '#4a9be8', '#2fbf71', '#ef6fa2', '#ffb347', '#f4f0e8', '#1d1a26']
+    crowd = ''
+    for row, y in enumerate((760, 830, 900, 970, 1040)):
+        for k in range(16):
+            x = 40 + k * 64 + (row % 2) * 30
+            c = crowd_cols[int(rng.integers(0, len(crowd_cols)))]
+            crowd += f'<circle cx="{x}" cy="{y}" r="16" fill="{c}" stroke="{OL}" stroke-width="4"/>'
+    flood = ''.join(
+        f'<rect x="{x}" y="120" width="14" height="420" fill="{OL}"/>'
+        f'<rect x="{x - 70}" y="60" width="154" height="70" rx="10" fill="#f4f0e8" stroke="{OL}" stroke-width="6"/>'
+        + ''.join(f'<circle cx="{x - 50 + j * 34}" cy="95" r="12" fill="#fff3c4" stroke="{OL}" stroke-width="4"/>' for j in range(4))
+        for x in (120, 946))
+    field = (f'<rect x="0" y="1120" width="{W}" height="800" fill="#3f9e4d"/>'
+             + ''.join(f'<rect x="{x}" y="1120" width="135" height="800" fill="#37914a"/>' for x in range(0, W, 270))
+             + f'<rect x="0" y="1120" width="{W}" height="14" fill="#f4f0e8"/>'
+             f'<ellipse cx="540" cy="1520" rx="260" ry="90" fill="none" stroke="#f4f0e8" stroke-width="10"/>'
+             f'<line x1="540" y1="1120" x2="540" y2="1920" stroke="#f4f0e8" stroke-width="8"/>'
+             f'<rect x="340" y="1120" width="400" height="120" fill="none" stroke="#f4f0e8" stroke-width="8"/>')
+    stands = (f'<rect x="0" y="700" width="{W}" height="420" fill="#5a4a8a" stroke="{OL}" stroke-width="6"/>'
+              f'<rect x="0" y="700" width="{W}" height="26" fill="#f4f0e8" opacity=".8"/>'
+              + crowd)
+    sun_el = f'<circle cx="880" cy="300" r="80" fill="{sun}" stroke="{OL}" stroke-width="5"/>'
+    return svg(f'<defs>{grad(g, s1, s2)}</defs><rect width="{W}" height="{H}" fill="url(#{g})"/>{sun_el}{flood}{stands}{field}')
+
 def _windows(x0, y0, x1, y1, col, step=(58, 70), size=(26, 34), seed=1, lit=1.0, off='#3a3566'):
     rng = np.random.default_rng(seed); out = []
     y = y0
@@ -201,6 +232,8 @@ CAST = {
     'p2':   dict(skin='c', hair='short', hc='#1d1a26', shirt='#5fc3a8', pants='#3c3c5a', shoe='#1d1a26'),
     'p3':   dict(skin='b', hair='bob', hc='#e0b040', shirt='#e85d4a', pants='#3c3c5a', shoe='#1d1a26'),
     'sonia': dict(skin='b', hair='bob', hc='#5a3018', shirt='#9fd0f0', pants='#9fd0f0', shoe='#ff8fb8'),  # pijama azul-claro + sandália rosa
+    'leo':  dict(skin='b', hair='short', hc='#1d1a26', shirt='#1d1a26', pants='#f4f0e8', shoe='#1d1a26'),  # #107: torcedor do Vasco, camisa preta
+    'dez':  dict(skin='b', hair='short', hc='#1d1a26', shirt='#f4f0e8', pants='#1d1a26', shoe='#1d1a26'),  # #107: o camisa dez, camisa branca
 }
 
 def _arm(x0, y0, pts, col, skin):
