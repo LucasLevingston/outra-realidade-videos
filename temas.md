@@ -37,6 +37,7 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 102 | 4 coisas pra nunca fazer no caixa do supermercado (roteiro do usuário, `projetos/short-caixa-mercado`, voz Lucas; refeito em 17/11 após a produção da madrugada se perder) | Cotidiano/humor | agendado | 2026-11-17 18:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=8365773379604467470) |
 | ✅ | 105 | E se o Brasil fosse o país mais capitalista do mundo? (tema do usuário; v2 refeita em 17/11 com linha do tempo dia 1 → 10 anos, ref: https://www.youtube.com/watch?v=9eKPD8sUjYk, `projetos/short-brasil-capitalista`, voz Lucas; v1 em `v1/`) | Dinheiro | agendado | 2026-11-18 12:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=-6564932153129220166) |
 | ✅ | 106 | E se você fosse totalmente viciada em Duolingo? (tema e roteiro do usuário, `projetos/short-duolingo`, voz Lucas; protagonista Sônia; app só com ícone original, sem a coruja nem sons da marca) | Cotidiano/humor | agendado | 2026-12-06 12:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=-2841766393850739820) |
+| ✅ | 33 | E se você ouvisse os pensamentos do seu chefe? | Cotidiano/humor | agendado | 2026-12-08 18:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=1836913250937553169) |
 
 | ✅ | 103 | 4 coisas pra nunca fazer no Enem (roteiro do usuário, `projetos/short-enem`) | Cotidiano/humor | cancelado (a pedido, 2026-12-07) | — | — |
 
@@ -101,7 +102,6 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 
 | ✓ | # | Tema | Categoria | Status |
 |---|---|---|---|---|
-| ⬜ | 33 | E se você ouvisse os pensamentos do seu chefe? | Cotidiano/humor | ideia |
 | ⬜ | 34 | E se você fosse o único imune a um vírus zumbi? | Sobrevivência | ideia |
 | ⬜ | 35 | E se você acordasse com todos os superpoderes ao mesmo tempo? | Universos fictícios | ideia |
 | ⬜ | 36 | E se toda mentira que você contasse virasse verdade? | Realidade alternativa | ideia |
