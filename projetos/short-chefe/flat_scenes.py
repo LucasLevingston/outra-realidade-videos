@@ -10,11 +10,11 @@ import flat2d as F
 from flat2d import char, esc
 
 WORDS = json.load(open(os.path.join(PROJ, 'audio', 'words.json')))['short']
-# Correções de transcrição (texto só; tempos intactos). Índices da transcrição original.
-_FIX = {2: 'você', 46: 'ótimo.', 59: 'já', 169: 'números', 180: 'você,', 196: 'demissão'}
+# Correções de transcrição (texto só; tempos intactos). Índices da transcrição nova (194 tokens, 2026-12-08).
+_FIX = {38: 'sorri', 45: 'ótimo,', 163: 'números', 174: 'você,', 190: 'demissão'}
 for _i, _t in _FIX.items():
     WORDS[_i][0] = _t
-WORDS = [w for _i, w in enumerate(WORDS) if _i not in (92, 122, 149)]  # tokens inseridos pelo Whisper, fora do roteiro: 'o' (todo [o] mundo), 'atão', 'a' (que [a]manhã)
+WORDS = [w for _i, w in enumerate(WORDS) if _i not in (90, 191)]  # tokens inseridos pelo Whisper, fora do roteiro: 'o' (todo [o] mundo), 'o' (demissao [o] na hora)
 END = WORDS[-1][2]
 TOTAL = round(END + 0.62, 2)
 C = F.Comp(PROJ, TOTAL)
@@ -44,7 +44,7 @@ PATS = [(['segunda', '-feira'], 'SEGUNDA-FEIRA,'), (['assoito'], 'ÀS 8'),
         (['almoar', 'graço'], 'ALMOÇO.'), (['almoar', 'gra'], 'ALMOÇO,'),
         (['relatal', 'a', 'cúbrio'], 'RELATÓRIO'), (['há', 'euros'], 'ÀS'),
         (['manhã', 'no', 'final', 'de', 'manhar'], 'AMANHÃ DE MANHÃ'), (['em', 'tal'], 'ENTÃO,'),
-        (['cinco'], '5'), (['para'], 'pra')]
+        (['cinco'], '5'), (['para'], 'pra'), (['a', 'atralases'], 'HÁ 3'), (['algo', 'há'], 'ALGUÉM'), (['almohá', 'graço'], 'ALMOÇO.'), (['relatal', 'ao', 'cúbrio'], 'RELATÓRIO'), (['a', 'euros'], 'ÀS'), (['a', 'manhã'], 'AMANHÃ'), (['cabea', 'graça'], 'CABEÇA')]
 cap = []; i = 0
 while i < len(WORDS):
     for pat, rep in PATS:
