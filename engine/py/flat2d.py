@@ -749,6 +749,8 @@ class Comp:
         vr = wr(narr); gate = vr > vr.max() * 10 ** (-30 / 20)
         grms = lambda x, g: np.sqrt(np.mean(x[:nw * Wn].reshape(nw, Wn)[g] ** 2) + 1e-12)
         V = grms(narr, gate); mus *= V * 0.5 / grms(mus, gate)
+        knee = np.percentile(np.abs(fx[np.abs(fx) > 1e-4]), 97.5) if np.any(np.abs(fx) > 1e-4) else 1.0
+        fx = np.tanh(fx / knee) * knee  # segura os picos isolados para os efeitos poderem tocar mais altos
         sr_ = wr(fx); sg = sr_ > sr_.max() * 10 ** (-40 / 20)
         fx *= min(V * 0.5 / grms(fx, sg), 0.7 * np.max(np.abs(narr)) / np.max(np.abs(fx)))
         db = lambda a, b: 20 * np.log10(a / b)
@@ -776,7 +778,7 @@ class Comp:
             c = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux64/chrome')) or [x for x in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(x)]
             if c: env['HYPERFRAMES_BROWSER_PATH'] = c[-1]
         raw = out_mp4 + '.video.mp4'
-        cmd = [('npx.cmd' if sys.platform == 'win32' else 'npx'), '--prefix', HF_DIR, 'hyperframes', 'render', os.path.abspath(hf), '-o', os.path.abspath(raw), '-q', 'delivery', '-w', str(workers), '--no-browser-gpu']
+        cmd = [('npx.cmd' if sys.platform == 'win32' else 'npx'), '--prefix', HF_DIR, 'hyperframes', 'render', os.path.abspath(hf), '-o', os.path.abspath(raw), '-q', 'delivery', '-w', os.environ.get('HF_WORKERS', str(workers)), '--no-browser-gpu']
         print(' '.join(cmd), flush=True); subprocess.run(cmd, check=True, env=env, cwd=HF_DIR)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-i', os.path.join(s.proj, 'mix', 'mix.wav'), '-map', '0:v', '-map', '1:a', '-vf', 'noise=alls=5:allf=t', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p',
                         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-shortest', out_mp4], check=True)

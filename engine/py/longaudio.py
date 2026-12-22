@@ -219,7 +219,35 @@ def sfx_lib():
     x = tt(1.8); L['crowd'] = bp(rng.standard_normal(len(x)), 300, 3000) * np.sin(np.pi * x / 1.8) ** 1.5 * (1 + 0.25 * np.sin(2 * np.pi * 3 * x)) * 0.7
     x = tt(2.2); L['cheer'] = (bp(rng.standard_normal(len(x)), 400, 4000) * np.minimum(1, x / 0.15) * np.exp(-x * 1.1) * (1 + 0.3 * np.sin(2 * np.pi * 5 * x))
                                + sum(np.sin(2 * np.pi * np.cumsum(f + 40 * np.sin(2 * np.pi * (3 + i) * x)) / SR) for i, f in enumerate((520, 640, 760))) * np.exp(-x * 1.6) * 0.06)
+    # ---- efeitos de acontecimento (chute, apito, bichos, sino, câmera, carimbo, palmas, bebê, buzina, pipa)
+    def env(x, k): return np.exp(-x * k)
+    x = tt(0.22); L['kick'] = np.sin(2 * np.pi * (70 + 140 * env(x, 40)) * x) * env(x, 18) + hp(rng.standard_normal(len(x)), 1500) * env(x, 90) * 0.6
+    x = tt(0.75); L['whistle'] = np.sin(2 * np.pi * np.cumsum(2900 + 180 * np.sign(np.sin(2 * np.pi * 32 * x))) / SR) * np.minimum(1, x / 0.02) * np.minimum(1, (0.75 - x) / 0.08) * 0.7
+    x = tt(0.6); L['bird'] = sum(np.sin(2 * np.pi * np.cumsum(3200 + 1400 * np.clip((x - d) / 0.09, 0, 1)) / SR) * ((x > d) & (x < d + 0.09)) for d in (0.0, 0.16, 0.38)) * 0.6
+    x = tt(0.5); L['dog'] = sum(bp(np.sign(np.sin(2 * np.pi * np.cumsum(420 - 700 * np.clip(x - d, 0, 0.12)) / SR)) + rng.standard_normal(len(x)) * 0.4, 300, 1700) * ((x > d) & (x < d + 0.13)) for d in (0.0, 0.24))
+    x = tt(0.7); L['chicken'] = sum(bp(np.sign(np.sin(2 * np.pi * np.cumsum(f + 300 * np.clip(x - d, 0, 0.1)) / SR)), 600, 2600) * ((x > d) & (x < d + w)) for d, w, f in ((0, .07, 500), (.13, .07, 520), (.27, .3, 640))) * 0.6
+    x = tt(2.2); L['bell'] = sum(a * np.sin(2 * np.pi * f * x) * env(x, k) for f, a, k in ((392, 1, 1.6), (784, .5, 2.4), (1067, .35, 3), (1568, .2, 4)))
+    x = tt(0.28); L['camera'] = hp(rng.standard_normal(len(x)), 1800) * (env(x, 120) + 0.8 * env(np.maximum(0, x - 0.11), 90) * (x > 0.11))
+    x = tt(0.4); L['stamp'] = np.sin(2 * np.pi * (90 + 90 * env(x, 30)) * x) * env(x, 14) + bp(rng.standard_normal(len(x)), 800, 3000) * env(x, 45) * 0.8
+    L['applause'] = np.zeros(int(SR * 2.4)); clap = bp(rng.standard_normal(int(SR * 0.03)), 900, 4000) * env(tt(0.03), 130)
+    for _ in range(260):
+        t_ = rng.random() * 2.3; add(L['applause'], clap, t_, float(np.sin(np.pi * t_ / 2.4)) * (0.4 + 0.6 * rng.random()))
+    x = tt(1.1); L['baby'] = np.sin(2 * np.pi * np.cumsum(520 + 160 * np.sin(np.pi * x / 1.1) + 18 * np.sin(2 * np.pi * 7 * x)) / SR) * np.sin(np.pi * x / 1.1) * (1 + 0.5 * np.sign(np.sin(2 * np.pi * 2.6 * x))) * 0.5
+    x = tt(0.45); L['horn'] = (np.sign(np.sin(2 * np.pi * 370 * x)) + np.sign(np.sin(2 * np.pi * 466 * x))) * np.minimum(1, (0.45 - x) / 0.05) * 0.3
+    x = tt(0.45); L['swish'] = hp(rng.standard_normal(len(x)), 1200) * np.sin(np.pi * x / 0.45) ** 4
+    x = tt(0.9); L['drumroll'] = bp(rng.standard_normal(len(x)), 150, 2500) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 14 * x))) * (0.3 + 0.7 * x / 0.9)
     return L
+
+def _vida_ambiente(kind, a):
+    """acontecimentos soltos por cima do ruído de fundo, para o lugar soar vivo"""
+    events = {'street': (('bird', .55), ('dog', .3), ('bird', .4), ('horn', .18)), 'stadium': (('applause', .55), ('whistle', .14), ('cheer', .35)),
+              'room': (('click', .5), ('ting', .12), ('click', .35))}.get(kind)
+    if not events: return a
+    L = sfx_lib(); t = 0.5; k = int(len(a) % len(events))
+    while t < len(a) / SR - 0.8:
+        name, g = events[k % len(events)]; y = L[name]
+        add(a, y / (np.max(np.abs(y)) + 1e-9) * g * 0.6, t); t += 1.3 + 0.9 * rng.random(); k += 1
+    return a
 
 def ambience(kind, dur):
     x = tt(dur); n = rng.standard_normal(len(x))
@@ -229,6 +257,7 @@ def ambience(kind, dur):
     elif kind == 'street': a = bp(n, 200, 1200) * 0.4
     elif kind == 'stadium': a = bp(n, 250, 2500) * 0.5 * (0.8 + 0.2 * np.sin(2 * np.pi * 0.4 * x))
     else: a = lp(n, 120) * 0.2
+    a = _vida_ambiente(kind, a)
     fade = np.minimum(1, np.minimum(x / 0.3, (dur - x) / 0.3))
     return a * fade
 

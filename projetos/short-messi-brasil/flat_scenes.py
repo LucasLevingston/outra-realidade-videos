@@ -297,7 +297,7 @@ cen(tilt('DESCALÇO', 92), at('descalço'), t1, 470, rot=-6, sound='boing')
 C.add('<div class="ring" style="width:260px;height:110px"></div>', at('campinho'), t1, x=370, y=1750, sound='ting', vol=0.5)
 
 # dribla onze
-t0, t1 = at('dribla onze'), at('e a vizinha')
+t0, t1 = at('dribla onze'), at('a vizinha')
 C.scene(t0, t1, bg_campinho(), [char('s5a', 'vizinho', 150, 1720, 0.72, 'shrug', 'surprise'), char('s5b', 'vizinha', 930, 1720, 0.72, 'shrug', 'worried'), char('s5', 'menino', 540, 1890, 1.0, 'run', 'laugh'), pos(ball(120), 730, 1780, 's5ball')],
         cam='push', amount=0.1, amb='street', dust=8, dust_col='#ffe0b0')
 C.life('s5', t0, t1, bob=20); C.life('s5a', t0, t1); C.life('s5b', t0, t1); quica('s5ball', t0, t1, 90, 0.22)
@@ -306,7 +306,7 @@ contador([str(k) for k in range(1, 12)], t0 + 0.1, t1, end('meninos'), 'DRIBLES'
 cen(tilt('SEGUIDOS!', 88), at('seguidos'), t1, 560, rot=-5, sound='boing')
 
 # dona Cida conta os gols
-t0, t1 = at('e a vizinha'), at('aos treze')
+t0, t1 = at('a vizinha'), at('aos treze')
 C.scene(t0, t1, bg_campinho(varal=True), [char('s6', 'cida', 540, 1900, 1.08, 'point', 'surprise')], cam='drama', rot=1.5, amount=0.05, amb='street', dust=6)
 C.life('s6', t0, t1)
 cen(tilt('DONA CIDA', 84, '#fff'), at('dona cida'), t1, 150, rot=-4, sound='pop')
@@ -315,7 +315,7 @@ contador(['45', '46', '47'], at('contar'), t1, end('gols'), 'GOLS HOJE', 640, 10
 C.add(f'<div class="card">{ball(110)}<div>+1 GOL</div><div class="s" style="color:#2fa86a">DE NOVO</div></div>', at('pra contar'), t1, x=700, y=330, rot=6, sound='sparkle')
 
 # 13 anos: clube corre pra assinar
-t0, t1 = at('aos treze'), at('e o contrato')
+t0, t1 = at('aos treze'), at('o contrato')
 C.scene(t0, t1, bg_pastelaria(), [char('s7', 'jovem', 330, 1880, 0.86, 'hang', 'neutral'), char('s7b', 'dirigente', 760, 1900, 1.0, 'point', 'happy', flip=True), balcao()], cam='push', amount=0.08, amb='room', dust=6)
 C.life('s7', t0, t1); C.life('s7b', t0, t1, bob=14)
 cen(pillv('IDADE', '13 ANOS', 110), t0 + 0.1, t1, 262, sound='pop')
@@ -323,7 +323,7 @@ cen(tilt('CLUBE CORRENDO!', 80), at('corre'), t1, 490, rot=-5, sound='whoosh')
 cen(tilt('ASSINA AQUI', 72, '#fff'), at('assinar'), t1, 650, rot=3, sound='typing', vol=0.6)
 
 # guardanapo
-t0, t1 = at('e o contrato'), at('aos dezoito')
+t0, t1 = at('o contrato'), at('aos dezoito')
 C.scene(t0, t1, bg_pastelaria(), [char('s8', 'jovem', 540, 1900, 1.0, 'up', 'happy'), balcao()], cam='push', amount=0.12, origin='50% 25%', amb='room')
 C.life('s8', t0, t1)
 cen(guardanapo(), at('contrato'), t1, 262, rot=-3, anim='up', sound='typing')
@@ -357,14 +357,14 @@ cen(pillv('SAINDO DO FORNO', 'PÃO Nº 10', 92), at('número dez'), t1, 610, sou
 C.sfx(at('formato'), 'coin', 0.5)
 
 # 22 anos: estátua de 18 metros
-t0, t1 = at('aos vinte'), at('e mesmo assim')
+t0, t1 = at('aos vinte'), at('mesmo assim')
 C.scene(t0, t1, bg_praca(), [num(char('s12', 'estatua', 540, 1100, 1.0, 'up', 'happy'), 's12', 10, '#6f685c')], cam='pull', amount=0.16, origin='50% 60%', amb='street', shake=(at('estátua'),))
 cen(tilt('22 ANOS', 90, '#fff'), t0 + 0.1, t1, 110, rot=-4, sound='pop')
 C.add(REGUA, at('dezoito', 2), t1, x=110, y=300, anim='up', sound='tick')
 C.add(pillv('ALTURA', '18 METROS', 76), at('metros'), t1, x=300, y=1580, rot=-4, sound='ting')
 
 # todo mundo acha pequena
-t0, t1 = at('e mesmo assim'), at('e na final')
+t0, t1 = at('mesmo assim'), at('e na final')
 C.scene(t0, t1, bg_praca(), [num(char('s13e', 'estatua', 540, 1100, 1.0, 'up', 'happy'), 's13e', 10, '#6f685c'), char('s13a', 'cida', 270, 1900, 0.8, 'shrug', 'worried'), char('s13b', 'p2', 810, 1900, 0.8, 'hip', 'worried')], cam='push', amount=0.08, amb='street')
 C.life('s13a', t0, t1); C.life('s13b', t0, t1); C.sfx(at('todo mundo'), 'crowd', 0.5)
 C.add(tilt('HMMM…', 70, '#fff'), at('reclama'), t1, x=110, y=1100, rot=-7, sound='pop')
@@ -409,5 +409,19 @@ C.add(bubble('COMENTA AÍ', 'O BRASIL TERIA QUANTAS COPAS?', '#2fa86a', 62), at(
 gancho(t1, TOTAL, first=False)
 
 legenda(SUBS, KEYS)
+# ---------- efeitos ligados a cada acontecimento
+for quando, nome, vol in (
+    ('e se', 'whistle', .7), ('messi', 'applause', .7), ('brasil', 'drumroll', .5),
+    ('em mil novecentos', 'bell', .6), ('uberaba', 'bird', .7), ('nasce em uberaba', 'baby', .8), ('interior', 'bell', .5),
+    ('o menino mais', 'swish', .5), ('da rua', 'dog', .6),
+    ('aos seis', 'whistle', .5), ('joga', 'kick', .9), ('campinho', 'chicken', .6), ('dribla onze', 'swish', .8), ('onze', 'kick', .8), ('meninos', 'swish', .7), ('seguidos', 'applause', .7),
+    ('a vizinha', 'chicken', .5), ('estender', 'swish', .6), ('contar', 'kick', .8), ('gols', 'cheer', .7),
+    ('aos treze', 'slam', .5), ('corre', 'horn', .6), ('assinar', 'camera', .8), ('o contrato', 'camera', .7), ('pastelaria', 'stamp', .8),
+    ('aos dezoito', 'whistle', .7), ('camisa', 'applause', .8), ('em dia', 'drumroll', .6), ('fechada', 'slam', .8), ('e padaria', 'bell', .5), ('formato', 'cash', .5),
+    ('aos vinte', 'bell', .7), ('metros', 'camera', .8), ('mesmo assim', 'bird', .7), ('pequena', 'wrong', .5),
+    ('e na final', 'whistle', .9), ('maracanã', 'applause', 1.0), ('lotado', 'drumroll', .7), ('pega', 'kick', .9), ('passa', 'swish', .8), ('sete', 'kick', .8),
+    ('faz o gol', 'kick', 1.0), ('título', 'applause', 1.0), ('e você', 'swish', .6), ('amarelo', 'camera', .7), ('copas', 'cheer', .8)):
+    C.sfx(max(0.0, at(quando) - 0.04), nome, vol)
+
 MUSIC = [(0, t_mil, 'sport'), (t_mil, at('aos dezoito'), 'day'), (at('aos dezoito'), t_fin, 'sport'), (t_fin, at('e você'), 'epic'), (at('e você'), TOTAL, 'sport')]
 F.main(C, MUSIC)
