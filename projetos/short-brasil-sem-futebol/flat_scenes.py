@@ -334,7 +334,7 @@ cen(tilt('TODO MUNDO VENDO', 80, '#fff'), at('na frente'), t1, 500, rot=-4, soun
 
 # 20 anos: figurinha dourada por bicicleta
 t0, t1 = at('aos vinte'), at('é trocada')
-C.scene(t0, t1, F.bg_sunburst('#ffe36a', '#ffab2e'), [pos(figurinha(520), 280, 1020, 'figu')], cam='push', amount=0.1, dust=12)
+C.scene(t0, t1, F.bg_sunburst('#ffe36a', '#ffab2e'), [pos(figurinha(520), 280, 1020, 'figu')], amb='street', cam='push', amount=0.1, dust=12)
 pulsa(t0, t1, '#figu', 1.04)
 cen(pillv('IDADE', '20 ANOS', 110), t0 + 0.1, t1, 190, sound='pop')
 cen(tilt('FIGURINHA', 100, '#fff'), at('figurinha'), t1, 430, rot=-4, sound='sparkle')
@@ -381,7 +381,7 @@ C.sfx(at('ao brasil'), 'chime', 0.7)
 
 # 3 PERGUNTA FINAL
 t0, t1 = at('e você'), END + 0.08
-C.scene(t0, t1, F.bg_sunburst('#ffe36a', '#4a9be8'), [JU('s15', 540, 2330, 1.75, 'point', 'happy', br=True)], cam='push', amount=0.06)
+C.scene(t0, t1, F.bg_sunburst('#ffe36a', '#4a9be8'), [JU('s15', 540, 2330, 1.75, 'point', 'happy', br=True)], amb='street', cam='push', amount=0.06)
 C.life('s15', t0, t1); C.sfx(t0 + 0.05, 'notif', 0.8)
 C.mouth('s15', [w for w in WORDS if w[1] >= at('ia torcer')])
 cen(tilt('E VOCÊ?', 130), at('você'), t1, 130, rot=-6, sound='sparkle')
@@ -391,5 +391,23 @@ C.sfx(at('jogar'), 'boing', 0.5)
 gancho(t1, TOTAL, first=False)
 
 legenda(SUBS, KEYS)
+# ---------- efeitos ligados a cada acontecimento
+for quando, nome, vol in (
+    ('e se', 'whistle', 0.7), ('conhecido', 'drumroll', 0.5), ('do futebol', 'wrong', 0.5),
+    ('nesta realidade', 'swish', 0.6), ('nacional', 'applause', 0.7), ('peteca', 'kick', 0.9),
+    ('e em belém', 'bird', 0.7), ('bebê', 'baby', 0.8), ('maternidade', 'bell', 0.5),
+    ('na mão', 'kick', 0.7), ('aos sete', 'bird', 0.6), ('treina', 'whistle', 0.5),
+    ('rua de casa', 'dog', 0.6), ('rede de pesca', 'swish', 0.7), ('postes', 'thud', 0.5),
+    ('duzentos', 'kick', 0.9), ('tapas', 'kick', 0.9), ('cair', 'applause', 0.7),
+    ('aos quinze', 'whistle', 0.7), ('seleção', 'applause', 0.9), ('dia de jogo', 'horn', 0.7),
+    ('comércio', 'bell', 0.6), ('meio-dia', 'bell', 0.7), ('cem milhões', 'drumroll', 0.6),
+    ('televisão', 'click', 0.9), ('aos vinte', 'bell', 0.6), ('figurinha', 'camera', 0.7),
+    ('trocada', 'swish', 0.7), ('bicicleta', 'bell', 0.7), ('escola', 'bird', 0.6),
+    ('futebol só', 'wrong', 0.5), ('estante', 'thud', 0.5), ('e na final', 'whistle', 0.9),
+    ('mundial', 'applause', 0.9), ('salta', 'swish', 0.9), ('três metros', 'drumroll', 0.7),
+    ('o tapa que', 'kick', 1.0), ('décima', 'applause', 1.0), ('ao brasil', 'cheer', 0.8),
+    ('e você', 'swish', 0.6), ('arquibancada', 'applause', 0.8), ('jogar', 'kick', 0.8)):
+    C.sfx(max(0.0, at(quando) - 0.04), nome, vol)
+
 MUSIC = [(0, t_nr, 'sport'), (t_nr, at('aos quinze'), 'comedy'), (at('aos quinze'), at('aos vinte'), 'sport'), (at('aos vinte'), t_fin, 'comedy'), (t_fin, at('e você'), 'epic'), (at('e você'), TOTAL, 'sport')]
 F.main(C, MUSIC)

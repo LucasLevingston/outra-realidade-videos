@@ -248,7 +248,7 @@ def vida(cid, t0, t1, bob=8): C.life(cid + 'a', t0, t1, bob=bob); C.life(cid + '
 
 def gancho(t0, t1, first=True):
     cid = 's1' if first else 's99'
-    C.scene(t0, t1, F.bg_sunburst('#ffd84d', '#ff8f3a'), dupla(cid, 1930, 1.04) + [obj(cid + 'k', ball(1.15), 471, 1720)], cam='push', amount=.06, whoosh=not first)
+    C.scene(t0, t1, F.bg_sunburst('#ffd84d', '#ff8f3a'), dupla(cid, 1930, 1.04) + [obj(cid + 'k', ball(1.15), 471, 1720)], amb='stadium', cam='push', amount=.06, whoosh=not first)
     vida(cid, t0, t1, 12); C.tween(f'#{cid}k', {'y': 0}, {'y': -110, 'duration': .4, 'repeat': rep(t0, t1, .4), 'yoyo': True, 'ease': 'sine.out'}, t0)
     tilt('CR7 + MESSI', 0 if first else t0 + .03, t1, 230, size=130, rot=-5, sound='pop' if first else None, col='#fff', anim='none')
 
@@ -355,17 +355,35 @@ tilt('GOOOL!', t0 + .02, t1, 360, size=200, rot=-7, sound=None)
 t0, t1 = t1, cut(5) - .1
 tfg = T(4, 'fogos')
 fw = [firework(f'fw{k}', x, y, c, T(4, 'solta') + .28 * k, t1) for k, (x, y, c) in enumerate(((60, 420, '#ff6f6f'), (700, 440, '#ffd23f'), (390, 640, '#7fe0c0'), (740, 90, '#ef6fa2')))]
-C.scene(t0, t1, bg_river(), fw + [obj('bt', boat(), 45, 1200)], cam='push', amount=.09, amb='street', dust=6)
+C.scene(t0, t1, bg_river(), fw + [obj('bt', boat(), 45, 1200)], cam='push', amount=.09, amb='waves', dust=6)
 C.tween('#bt', {'x': -90}, {'x': 40, 'duration': round(t1 - t0, 3), 'ease': 'none'}, t0); C.tween('#bt', {'y': 0, 'rotation': -1.5}, {'y': 18, 'rotation': 1.5, 'duration': .8, 'repeat': rep(t0, t1, .8), 'yoyo': True, 'ease': 'sine.inOut'}, t0)
 tilt('FESTA NO RIO', t0 + .1, t1, 200, size=110, sound='cheer')
 
 # ================================================================ 3 PERGUNTA FINAL
 t0, t1 = t1, END + .08
-C.scene(t0, t1, F.bg_sunburst('#ffd84d', '#ff8f3a'), [ch('s14', 'jurema', 540, 2330, 1.6, 'point', 'happy')], cam='push', amount=.05)
+C.scene(t0, t1, F.bg_sunburst('#ffd84d', '#ff8f3a'), [ch('s14', 'jurema', 540, 2330, 1.6, 'point', 'happy')], amb='room', cam='push', amount=.05)
 C.life('s14', t0, t1, talk=[(T(5), END)]); C.sfx(t0 + .05, 'notif', .8)
 tilt('E VOCÊ?', T(5, 'voce'), t1, 130, size=110, rot=-7, sound='sparkle'); bubble('JUREMA', 'QUAL NOME IRIA NA SUA CAMISA?', T(5, 'qual'), t1, 330, '#ff7a2e')
 C.add(shirt(7, s=.95), T(5, 'dois'), t1, x=70, y=590, rot=-8, sound='pop'); C.add(shirt(10, s=.95), T(5, 'nomes'), t1, x=800, y=590, rot=8, sound='pop')
 gancho(t1, TOTAL, first=False)
+
+# ---------- efeitos ligados a cada acontecimento
+for quando, nome, vol in (
+    ((0, 'se', 1), 'whistle', 0.7), ((0, 'messi', 1), 'applause', 0.7), ((0, 'juntos', 1), 'drumroll', 0.6),
+    ((0, 'numa', 1), 'swish', 0.6), ((0, 'galeao', 1), 'horn', 0.6), ((0, 'transito', 1), 'horn', 0.8),
+    ((0, 'onibus', 1), 'horn', 0.6), ((1, 'jurema', 1), 'bell', 0.5), ((1, 'anos', 1), 'tick', 0.6),
+    ((1, 'recebe', 1), 'notif', 0.6), ((1, 'costurar', 1), 'typing', 0.5), ((1, 'nomes', 1), 'stamp', 0.6),
+    ((1, 'manha', 1), 'bell', 0.6), ((1, 'camisas', 1), 'thud', 0.6), ((2, 'treino', 1), 'whistle', 0.8),
+    ((2, 'cruza', 1), 'kick', 0.9), ((2, 'cabeceia', 1), 'kick', 0.9), ((2, 'rede', 1), 'slam', 0.7),
+    ((2, 'parar', 1), 'swish', 0.7), ((2, 'varal', 1), 'chicken', 0.7), ((2, 'vizinha', 1), 'dog', 0.6),
+    ((3, 'noventa', 1), 'applause', 0.7), ((3, 'cento', 1), 'kick', 0.9), ((3, 'gols', 1), 'cheer', 0.7),
+    ((3, 'placar', 1), 'slam', 0.5), ((3, 'nove', 1), 'wrong', 0.6), ((3, 'jurema', 1), 'swish', 0.6),
+    ((3, 'mao', 1), 'stamp', 0.6), ((4, 'final', 1), 'whistle', 0.9), ((4, 'manaus', 1), 'applause', 0.8),
+    ((4, 'quarenta', 1), 'drumroll', 0.7), ((4, 'tabelam', 1), 'kick', 0.8), ((4, 'sete', 1), 'kick', 0.8),
+    ((4, 'vezes', 1), 'swish', 0.7), ((4, 'gol', 1), 'kick', 1.0), ((4, 'sai', 1), 'applause', 1.0),
+    ((4, 'barco', 1), 'horn', 0.8), ((4, 'fogos', 1), 'thunder', 0.5), ((4, 'rio', 1), 'applause', 0.8),
+    ((5, 'voce', 1), 'swish', 0.6), ((5, 'nomes', 1), 'camera', 0.6), ((5, 'camisa', 1), 'applause', 0.7)):
+    C.sfx(max(0.0, T(*quando) - .04), nome, vol)
 
 captions([('trinta mil', '30 MIL'), ('vinte e seis', '26'), ('às três', 'ÀS 3'), ('quatro mil', '4.000'), ('noventa', '90'), ('cento e doze', '112'), ('número nove', 'NÚMERO 9'), ('quarenta e oito', '48'), ('sete', '7')],
          ['CRISTIANO', 'RONALDO', 'MESSI', 'VASCO', 'GALEÃO', '30 MIL', 'JUREMA', '26', 'ÀS 3', '4.000', 'CAMISAS', 'FURA', 'REDE', 'VARAL', '90', '112', 'GOLS', 'NÚMERO 9', 'MANAUS', '48', '7', 'GOL', 'BARCO', 'FOGOS', 'VOCÊ', 'CAMISA'])

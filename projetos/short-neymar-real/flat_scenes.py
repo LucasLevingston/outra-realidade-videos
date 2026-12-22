@@ -209,7 +209,7 @@ LUZ = lambda: F.beams_svg(120, 80, 1, '#fff6c8', -22, .3) + F.beams_svg(960, 80,
 
 def gancho(t0, t1, first=True):
     cid = 's1' if first else 's99'
-    C.scene(t0, t1, F.bg_sunburst(*SKY), [ch(cid, 'onze', 540, 1950, 1.12, 'up', 'laugh', num=11), obj(cid + 'bola', ball(1.25), 820, 1080)], cam='push', amount=.06, whoosh=not first)
+    C.scene(t0, t1, F.bg_sunburst(*SKY), [ch(cid, 'onze', 540, 1950, 1.12, 'up', 'laugh', num=11), obj(cid + 'bola', ball(1.25), 820, 1080)], amb='stadium', cam='push', amount=.06, whoosh=not first)
     C.life(cid, t0, t1); C.tween(f'#{cid}bola', {'y': 0}, {'y': -120, 'duration': .42, 'repeat': rep(t0, t1, .42), 'yoyo': True, 'ease': 'sine.out'}, t0)
     tilt('NEYMAR', 0 if first else t0 + .03, t1, 240, size=150, sound='pop' if first else None, col='#fff', anim='none')
 
@@ -266,7 +266,7 @@ C.tween('#mvo', {'x': 0}, {'x': 640, 'duration': d, 'ease': 'sine.inOut'}, th + 
 tilt('ESTREIA', t0 + .1, t1, 120, x=80, size=76, col='#fff'); tilt('CHAPÉU!', th, t1, 270, size=150, rot=-6, sound='pop'); counter('ZAGUEIROS PRA TRÁS', 2, T(2, 'dois'), t1, 520, .35, 110, 'tick')
 
 # gol de calcanhar
-t0, t1 = t1, cut(2, 'e')
+t0, t1 = t1, cut(2, 'cidade')
 C.scene(t0, t1, F.bg_stadium('sunset', 35), [crowd('e2', 1050, 10, 40, 72), obj('g8', goal(1.1), 144, 1110), ch('s8', 'onze', 540, 2010, 1.12, 'shrug', 'laugh', num=11), obj('bg8', ball(.95), 730, 1780)], cam='drama', rot=3, amount=.07, shake=(T(2, 'gol') + .28,), amb='stadium')
 C.life('s8', t0, t1, bob=18); jump('e2', t0, t1, 30, .24); C.sfx(T(2, 'gol') + .3, 'cheer', .6)
 C.tween('#bg8', {'x': 0, 'y': 0, 'scale': 1}, {'x': 110, 'y': -580, 'scale': .6, 'duration': .3, 'ease': 'power2.out'}, T(2, 'gol'))
@@ -298,7 +298,7 @@ jump('k0', t0, t1)
 pill('APRENDENDO PORTUGUÊS', '400 CRIANÇAS', T(3, 'quatrocentas'), t1, 120, 92, 'sparkle'); tilt('SÓ PRA CANTAR!', T(3, 'cantar'), t1, 620, size=96, sound='ting')
 
 # final da Europa: três gols numa noite (fato mais forte)
-t0, t1 = t1, cut(4, 'e', 1)
+t0, t1 = t1, cut(4, 'festa')
 tt3 = T(4, 'tres'); C.silence(tt3, .55); C.sfx(tt3 - 1.2, 'riser', .5)
 C.scene(t0, t1, F.bg_stadium('night', 37), [crowd('fi', 1060, 9, 44, 95), obj('g12', goal(1.1), 144, 1120), obj('b12', ball(1.0), 480, 1700), ch('s12', 'onze', 540, 2020, 1.14, 'up', 'laugh', num=11), confetti(tt3, t1, 20)], cam='drama', rot=3, amount=.07, shake=(tt3 + .05,), amb='stadium', beams=LUZ(), dust=8)
 C.life('s12', t0, t1, bob=22); jump('fi', t0, t1, 32, .23); C.flash(tt3)
@@ -322,10 +322,29 @@ pill('SAMBANDO NA RUA', '5 MILHÕES', T(4, 'cinco'), t1, 250, 110, 'cheer', .6);
 
 # ================================================================ 3 PERGUNTA FINAL
 t0, t1 = t1, END + .08
-C.scene(t0, t1, F.bg_sunburst(*SKY), [ch('s15', 'taina', 540, 2330, 1.62, 'point', 'happy', apron='#f4f0e8')], cam='push', amount=.05)
+C.scene(t0, t1, F.bg_sunburst(*SKY), [ch('s15', 'taina', 540, 2330, 1.62, 'point', 'happy', apron='#f4f0e8')], amb='room', cam='push', amount=.05)
 C.life('s15', t0, t1, talk=[(T(5), END)]); C.sfx(t0 + .05, 'notif', .8)
 tilt('E VOCÊ?', T(5, 'voce'), t1, 140, size=120, rot=-7, sound='sparkle'); bubble('TAINÁ', 'O CRAQUE EM MADRI OU NO BRASIL?', T(5, 'preferia'), t1, 370, '#e8483a')
 gancho(t1, TOTAL, first=False)
+
+# ---------- efeitos ligados a cada acontecimento
+for quando, nome, vol in (
+    ((0, 'se', 1), 'whistle', 0.7), ((0, 'jogado', 1), 'kick', 0.7), ((0, 'madrid', 1), 'applause', 0.8),
+    ((0, 'manha', 1), 'bird', 0.6), ((0, 'oitenta', 1), 'drumroll', 0.6), ((0, 'entra', 1), 'applause', 0.8),
+    ((0, 'gramado', 1), 'swish', 0.6), ((0, 'caixa', 1), 'click', 0.8), ((0, 'samba', 1), 'applause', 0.6),
+    ((1, 'taina', 1), 'bell', 0.5), ((1, 'madri', 1), 'horn', 0.5), ((1, 'bar', 1), 'click', 0.8),
+    ((1, 'nove', 1), 'bell', 0.7), ((1, 'mes', 1), 'tick', 0.7), ((1, 'queijo', 1), 'ting', 0.6),
+    ((1, 'vende', 1), 'cash', 0.7), ((1, 'churros', 1), 'coin', 0.6), ((2, 'estreia', 1), 'whistle', 0.8),
+    ((2, 'chapeu', 1), 'kick', 0.9), ((2, 'zagueiros', 1), 'swish', 0.8), ((2, 'gol', 1), 'kick', 1.0),
+    ((2, 'calcanhar', 1), 'applause', 0.9), ((2, 'cidade', 1), 'horn', 0.5), ((2, 'minutos', 1), 'applause', 0.9),
+    ((3, 'escola', 1), 'bell', 0.9), ((3, 'recreio', 1), 'whistle', 0.6), ((3, 'drible', 1), 'kick', 0.8),
+    ((3, 'quatrocentas', 1), 'applause', 0.5), ((3, 'portugues', 1), 'chime', 0.6), ((3, 'cantar', 1), 'cheer', 0.6),
+    ((4, 'final', 1), 'whistle', 0.9), ((4, 'europa', 1), 'drumroll', 0.7), ((4, 'tres', 1), 'kick', 1.0),
+    ((4, 'gols', 1), 'kick', 0.9), ((4, 'noite', 1), 'applause', 1.0), ((4, 'festa', 1), 'thunder', 0.4),
+    ((4, 'avenida', 1), 'horn', 0.7), ((4, 'madrugada', 1), 'bell', 0.6), ((4, 'trio', 1), 'drumroll', 0.6),
+    ((4, 'sambando', 1), 'applause', 0.8), ((4, 'amanhecer', 1), 'bird', 0.8), ((5, 'voce', 1), 'swish', 0.6),
+    ((5, 'madri', 1), 'camera', 0.7), ((5, 'brasil', 1), 'applause', 0.8)):
+    C.sfx(max(0.0, T(*quando) - .04), nome, vol)
 
 captions([('oitenta mil', '80 MIL'), ('às nove', 'ÀS 9'), ('dois', '2'), ('onze', '11'), ('quatrocentas', '400'), ('três gols', '3 GOLS'), ('às duas', 'ÀS 2'), ('cinco milhões', '5 MILHÕES')],
          ['NEYMAR', 'REAL', 'MADRID', '80 MIL', 'SAMBA', 'TAINÁ', 'MADRI', 'ÀS 9', 'PÃO', 'QUEIJO', 'CHURROS', 'CHAPÉU', '2', 'GOL', 'CALCANHAR', '11', 'DRIBLE', '400', 'PORTUGUÊS', 'EUROPA', '3 GOLS', 'ÀS 2', 'TRIO', 'ELÉTRICO', '5 MILHÕES', 'AMANHECER', 'VOCÊ', 'BRASIL'])

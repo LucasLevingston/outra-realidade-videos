@@ -394,7 +394,7 @@ cen(pillv('PRA GUARDAR', '50 TAÇAS', 100), at('guardar'), t1, 580, sound='pop')
 
 # 3 PERGUNTA FINAL
 t0, t1 = at('e você'), END + 0.08
-C.scene(t0, t1, F.bg_sunburst('#ffe36a', '#12a5a0'), [J7('s14a', 295, 2100, 1.25, 'hang', 'happy'), J10('s14b', 770, 2100, 1.25, 'shrug', 'happy')], cam='push', amount=0.05)
+C.scene(t0, t1, F.bg_sunburst('#ffe36a', '#12a5a0'), [J7('s14a', 295, 2100, 1.25, 'hang', 'happy'), J10('s14b', 770, 2100, 1.25, 'shrug', 'happy')], amb='stadium', cam='push', amount=0.05)
 C.life('s14a', t0, t1); C.life('s14b', t0, t1); C.sfx(t0 + 0.05, 'notif', 0.8)
 cen(tilt('E VOCÊ?', 130), at('você'), t1, 130, rot=-6, sound='sparkle')
 C.add(bubble('COMENTA AÍ', 'ALGUÉM AINDA ENTRARIA EM CAMPO?', '#12a5a0', 62), at('algum'), t1, x=110, y=360, anim='up', sound='pop')
@@ -402,5 +402,23 @@ C.sfx(at('mesmo time'), 'ting', 0.5)
 gancho(t1, TOTAL, first=False)
 
 legenda(SUBS, KEYS)
+# ---------- efeitos ligados a cada acontecimento
+for quando, nome, vol in (
+    ('e se', 'whistle', 0.7), ('tivessem', 'drumroll', 0.5), ('toda a carreira', 'applause', 0.7),
+    ('em dois mil', 'bell', 0.6), ('os dois chegam', 'horn', 0.5), ('mesmo clube', 'applause', 0.5),
+    ('florença', 'bell', 0.6), ('dividem', 'swish', 0.5), ('beliche', 'thud', 0.6),
+    ('no primeiro treino', 'whistle', 0.8), ('cruza', 'kick', 0.9), ('cabeceia', 'kick', 0.8),
+    ('faz catorze', 'kick', 0.9), ('gols antes', 'cheer', 0.7), ('almoço', 'bell', 0.7),
+    ('goleiro', 'swish', 0.6), ('fundo da rede', 'thud', 0.8), ('na quinta', 'whistle', 0.6),
+    ('trezentos', 'applause', 0.8), ('prefeitura', 'horn', 0.6), ('pinta', 'swish', 0.7),
+    ('ponte', 'bird', 0.7), ('da cidade', 'bell', 0.5), ('na décima', 'drumroll', 0.7),
+    ('empatam', 'buzz', 0.4), ('melhor do mundo', 'camera', 0.8), ('e o troféu', 'ting', 0.6),
+    ('seis meses', 'tick', 0.7), ('de cada um', 'camera', 0.6), ('e na despedida', 'bell', 0.6),
+    ('noventa', 'applause', 0.9), ('levantam', 'drumroll', 0.6), ('a taça', 'camera', 0.9),
+    ('cinquenta', 'applause', 1.0), ('compra', 'cash', 0.7), ('prédio', 'stamp', 0.7),
+    ('guardar', 'slam', 0.5), ('e você', 'swish', 0.6), ('adversário', 'boing', 0.5),
+    ('em campo', 'whistle', 0.7)):
+    C.sfx(max(0.0, at(quando) - 0.04), nome, vol)
+
 MUSIC = [(0, t_ch, 'sport'), (t_ch, at('no primeiro'), 'retro'), (at('no primeiro'), t_des, 'sport'), (t_des, at('e você'), 'epic'), (at('e você'), TOTAL, 'sport')]
 F.main(C, MUSIC)

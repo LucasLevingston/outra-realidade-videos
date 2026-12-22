@@ -217,7 +217,7 @@ def bg_barber():
 
 def gancho(t0, t1, first=True):
     cid = 's1' if first else 's99'; bid = cid + 'b'
-    C.scene(t0, t1, F.bg_sunburst(), [ch(cid, 'dez', 540, 1930, 1.18, 'up', 'laugh', num=10), obj(bid, ball(1.25), 800, 1010)], cam='push', amount=0.06, whoosh=not first)
+    C.scene(t0, t1, F.bg_sunburst(), [ch(cid, 'dez', 540, 1930, 1.18, 'up', 'laugh', num=10), obj(bid, ball(1.25), 800, 1010)], amb='stadium', cam='push', amount=0.06, whoosh=not first)
     C.life(cid, t0, t1); C.tween('#' + bid, {'y': 0}, {'y': -120, 'duration': .42, 'repeat': rep(t0, t1, .42), 'yoyo': True, 'ease': 'sine.out'}, t0)
     tilt('NO VASCO?', T(0, 'vasco') if first else t0 + .05, t1, 590, size=120, rot=-7, sound='pop' if first else None)
 
@@ -327,10 +327,29 @@ C.add(note('#ffd23f', 1.2), T(4, 'danca'), t1, x=130, y=340, rot=-10, sound='pop
 
 # ================================================================ 3 PERGUNTA FINAL
 t0, t1 = t1, END + .08
-C.scene(t0, t1, F.bg_sunburst(), [ch('s13', 'leo', 540, 2330, 1.75, 'point', 'happy')], cam='push', amount=.05)
+C.scene(t0, t1, F.bg_sunburst(), [ch('s13', 'leo', 540, 2330, 1.75, 'point', 'happy')], amb='street', cam='push', amount=.05)
 C.life('s13', t0, t1, talk=[(T(5), END)]); C.sfx(t0 + .05, 'notif', .8)
 tilt('E VOCÊ?', T(5, 'voce'), t1, 140, size=120, rot=-7, sound='sparkle'); bubble('LÉO', 'IRIA VER ESSE MENINO JOGAR?', T(5, 'iria'), t1, 360)
 gancho(t1, TOTAL, first=False)
+
+# ---------- efeitos ligados a cada acontecimento
+for quando, nome, vol in (
+    ((0, 'se', 1), 'whistle', 0.6), ((0, 'santos', 1), 'applause', 0.6), ((0, 'aos', 1), 'horn', 0.5),
+    ((0, 'onibus', 1), 'horn', 0.7), ((0, 'mochila', 1), 'thud', 0.5), ((0, 'chuteira', 1), 'kick', 0.7),
+    ((0, 'ombro', 1), 'bird', 0.6), ((1, 'leo', 1), 'bell', 0.5), ((1, 'portao', 1), 'dog', 0.5),
+    ((1, 'menino', 1), 'whistle', 0.5), ((1, 'driblar', 1), 'swish', 0.8), ((1, 'quatro', 1), 'swish', 0.7),
+    ((1, 'segurancas', 1), 'horn', 0.4), ((1, 'bola', 1), 'kick', 0.9), ((1, 'saquinho', 1), 'coin', 0.7),
+    ((1, 'dias', 1), 'bird', 0.6), ((2, 'dezessete', 1), 'whistle', 0.7), ((2, 'estreia', 1), 'applause', 0.8),
+    ((2, 'tres', 1), 'kick', 0.9), ((2, 'gols', 1), 'kick', 0.9), ((2, 'minutos', 1), 'kick', 0.9),
+    ((2, 'fila', 1), 'crowd', 0.6), ((2, 'ingresso', 1), 'cash', 0.6), ((2, 'voltas', 1), 'horn', 0.5),
+    ((2, 'quarteirao', 1), 'dog', 0.5), ((3, 'seguinte', 1), 'bird', 0.5), ((3, 'barbeiro', 1), 'bell', 0.5),
+    ((3, 'corte', 1), 'swish', 0.8), ((3, 'cabelo', 1), 'click', 0.9), ((3, 'avo', 1), 'ting', 0.5),
+    ((3, 'moicano', 1), 'boing', 0.7), ((3, 'loiro', 1), 'camera', 0.7), ((4, 'final', 1), 'whistle', 0.9),
+    ((4, 'sessenta', 1), 'drumroll', 0.6), ((4, 'passa', 1), 'swish', 0.8), ((4, 'jogadores', 1), 'kick', 0.8),
+    ((4, 'marca', 1), 'kick', 1.0), ((4, 'minuto', 1), 'applause', 1.0), ((4, 'bairro', 1), 'drumroll', 0.6),
+    ((4, 'rua', 1), 'horn', 0.6), ((4, 'dias', 1), 'applause', 0.8), ((5, 'estadio', 1), 'applause', 0.7),
+    ((5, 'menino', 1), 'kick', 0.7), ((5, 'jogar', 1), 'whistle', 0.6)):
+    C.sfx(max(0.0, T(*quando) - .04), nome, vol)
 
 captions([('são januário', 'SÃO JANUÁRIO'), ('aos onze', 'AOS 11'), ('quatro', '4'), ('aos dezessete', 'AOS 17'), ('camisa dez', 'CAMISA 10'), ('três gols', '3 GOLS'), ('vinte', '20'), ('sete', '7'),
           ('oitenta e dois', '82'), ('sessenta mil', '60 MIL'), ('seis', '6'), ('cinco', '5')],

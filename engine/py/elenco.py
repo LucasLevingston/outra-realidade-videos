@@ -51,8 +51,14 @@ def jogador(nome, idade='adulto', **over):
         'messi': dict(skin='#eeba93', hc='#6b3f22', hs='#a86c3a', iris='#6a4a2a', sobr='reta', nariz='messi', rosto='messi', larg=0.98, alt=0.95, shoe='#ff7a3a'),
         'neymar': dict(skin='#c48a5f', hc='#1f1712', hs='#e8c15a', iris='#4a2e1c', sobr='fina', nariz='largo', rosto='neymar', larg=0.88, alt=1.0, shoe='#2fd0e0'),
         'cr7': dict(skin='#d29b6e', hc='#17121a', hs='#5a4a6a', iris='#3a2416', sobr='angulada', nariz='reto', rosto='cr7', larg=1.12, alt=1.05, shoe='#ffffff'),
+        'ronaldinho': dict(skin='#a8704a', hc='#17100e', hs='#4a3428', iris='#2e1c12', sobr='fina', nariz='largo', rosto='ronaldinho', larg=0.98, alt=1.02, shoe='#ffd23f'),
+        'ronaldo': dict(skin='#b87f56', hc='#1c1410', hs='#4a3426', iris='#35210f', sobr='normal', nariz='largo', rosto='ronaldo', larg=1.14, alt=1.01, shoe='#e8e8f0'),
+        'kaka': dict(skin='#f0c4a0', hc='#3b2414', hs='#6e4a2a', iris='#4a2e18', sobr='reta', nariz='reto', rosto='kaka', larg=0.96, alt=1.07, shoe='#ffffff'),
     }[nome]
     idades = {
+        ('ronaldinho', 'adulto'): dict(hair='ronaldinho', boca='dentuco', barba='cavanhaque', bc='#1c130f', faixa='#f7f5ee'),
+        ('ronaldo', 'adulto'): dict(hair='ronaldo', boca='janelinha'),
+        ('kaka', 'adulto'): dict(hair='kaka', boca='sorrisao'),
         ('messi', 'crianca'): dict(sobr='normal', hair='messi_crianca', rosto='crianca', nariz='botao', larg=0.82, alt=0.95, boca='timida', hc='#7a4a28', hs='#b47a44'),
         ('messi', 'jovem'): dict(hair='messi_jovem', rosto='messi_jovem', larg=0.9, boca='timida'),
         ('messi', 'adulto'): dict(hair='messi', barba='cheia', bc='#8d4f2c', bs='#c07a40', tattoo=('d',), boca='timida'),
@@ -73,6 +79,7 @@ ROSTOS = {
     'crianca': (156, 120, 100, 46, 132), 'cheio': (162, 132, 110, 56, 144),
     'messi': (147, 116, 100, 40, 148), 'messi_jovem': (144, 102, 104, 34, 146), 'neymar': (136, 90, 106, 26, 154),
     'cr7': (150, 134, 104, 58, 154), 'cr7_jovem': (145, 122, 102, 46, 151),
+    'ronaldinho': (141, 100, 110, 34, 154), 'ronaldo': (158, 134, 112, 56, 146), 'kaka': (141, 112, 108, 42, 154),
 }
 def head_path(rosto):
     s, jx, jy, ch, cy_ = ROSTOS[rosto]
@@ -181,6 +188,20 @@ def hair(c, cy):
         pts = [(-128, -54), (-104, -98), (-64, -128), (-14, -142), (38, -138), (86, -116), (118, -82), (132, -46), (-74, -90), (-26, -108), (26, -106), (76, -88)]
         front = ''.join(C_(x, cy + y, 34, hc, 6) for x, y in pts) + ''.join(C_(x * .95, cy + y + 5, 30, hc) for x, y in pts)
         front += ''.join(P(f'M{x - 13},{cy + y + 2} q4,-18 18,-14 q12,8 0,16', sw=5, stroke=hs) for x, y in pts)
+    elif k == 'ronaldinho':  # cabelo comprido, cacheado e solto até os ombros
+        pts = [(-156, -34), (-176, 24), (-184, 86), (-176, 148), (-150, 192), (156, -34), (176, 24), (184, 86), (176, 148), (150, 192), (-120, -90), (120, -90), (-64, -132), (64, -132), (0, -146)]
+        back = ''.join(C_(x, cy + y, 42, hc, 6) for x, y in pts) + ''.join(C_(x * .95, cy + y, 37, hc) for x, y in pts)
+        back += ''.join(P(f'M{x - 14},{cy + y - 8} q24,6 6,22 q-18,14 4,28', sw=6, stroke=hs) for x, y in pts[1:5] + pts[6:10])
+        front = (_cap(cy, 'M-148,-6 Q-156,-132 0,-168 Q156,-132 148,-6 Q128,-70 96,-92 Q40,-122 4,-108 Q-40,-122 -96,-92 Q-128,-70 -148,-6Z', hc)
+                 + _locks(cy, hs, ['M-6,-156 Q-80,-146 -132,-60', 'M6,-156 Q80,-146 132,-60', 'M-30,-140 Q-90,-116 -112,-72', 'M30,-140 Q90,-116 112,-72'], 6))
+    elif k == 'ronaldo':  # cabeça raspada com o topete meia-lua na frente
+        front = (''.join(P(Y(f'M{q * (S - 4)},8 Q{q * (S - 2)},-92 {q * 70},-134 Q0,-156 0,-142 Q{q * 96},-128 {q * (S - 22)},-18Z', cy), hc, op=.22) for q in (-1, 1))
+                 + _cap(cy, 'M-70,-118 Q-76,-176 0,-178 Q76,-176 70,-118 Q40,-86 0,-82 Q-40,-86 -70,-118Z', hc)
+                 + _locks(cy, hs, ['M-44,-132 q6,-22 20,-30', 'M-8,-112 q4,-34 14,-50', 'M30,-124 q8,-22 16,-32'], 5))
+    elif k == 'kaka':  # curto, castanho, penteado de lado
+        front = (_fade(cy, hc, S - 2)
+                 + _cap(cy, 'M-142,-22 Q-156,-132 -60,-164 Q20,-196 96,-166 Q158,-136 142,-22 Q130,-74 112,-92 Q72,-86 30,-112 Q-10,-78 -70,-86 Q-104,-94 -118,-76 Q-132,-56 -142,-22Z', hc)
+                 + _locks(cy, hs, ['M28,-126 Q-20,-108 -86,-112', 'M38,-148 Q-20,-150 -108,-122', 'M50,-164 Q0,-182 -70,-156', 'M48,-124 Q80,-122 116,-106', 'M60,-150 Q104,-148 130,-112'], 7))
     else:  # estilo extra registrado por um projeto via flat2d._hair
         front = F._hair(k, hc, cy)
     return back, front
@@ -288,6 +309,14 @@ def _mouth(c, cid, face, cy, sk):
         'creepy': aberta(62, 36, my - 12),
     }.get(face, timida if boca == 'timida' else (smile if boca != 'sorrisao' else aberta(42, 24, my - 6)))
     opn = aberta(36, 34, my - 8)
+    if boca == 'dentuco' and face != 'surprise':  # dentes da frente grandes (Ronaldinho)
+        inc = ''.join(f'<rect x="{x}" y="{my - 4}" width="21" height="27" rx="6" fill="#fffdf6" stroke="{OL}" stroke-width="4"/>' for x in (-21, 0))
+        closed += inc; opn += inc
+    if boca == 'janelinha' and face != 'surprise':  # sorriso aberto com o vão entre os dentes (Ronaldo)
+        if face in ('happy', 'laugh'): closed = aberta(52, 40 if face == 'happy' else 50, my - 12)
+        vao = P(f'M0,{my - 9} v18', sw=7, stroke='#6e2233')
+        if face in ('happy', 'laugh'): closed += vao
+        opn += vao
     return f'<g id="{cid}-mc">{closed}</g><g id="{cid}-mo" style="opacity:0">{opn}</g>'
 
 def face(c, cid, expr, cy, sk):
