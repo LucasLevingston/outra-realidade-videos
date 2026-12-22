@@ -48,12 +48,12 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 
 | ✓ | # | Tema | Categoria | Status |
 |---|---|---|---|---|
-| ⬜ | 107 | E se Neymar tivesse escolhido o Vasco em vez do Santos? | Esporte | ideia |
-| ⬜ | 108 | E se Messi tivesse nascido no Brasil? | Esporte | ideia |
-| ⬜ | 109 | E se CR7 e Messi tivessem jogado juntos durante toda a carreira? | Esporte | ideia |
-| ⬜ | 110 | E se CR7 e Messi tivessem jogado juntos no Vasco? | Esporte | ideia |
-| ⬜ | 111 | E se o Brasil não fosse conhecido como o país do futebol? | Esporte | ideia |
-| ⬜ | 112 | E se Neymar tivesse jogado no Real Madrid? | Esporte | ideia |
+| ✅ | 107 | E se Neymar tivesse escolhido o Vasco em vez do Santos? | Esporte | agendado 23/12/2026 (fila diária) |
+| ✅ | 108 | E se Messi tivesse nascido no Brasil? | Esporte | agendado 24/12/2026 (fila diária) |
+| ✅ | 109 | E se CR7 e Messi tivessem jogado juntos durante toda a carreira? | Esporte | agendado 25/12/2026 (fila diária) |
+| ✅ | 110 | E se CR7 e Messi tivessem jogado juntos no Vasco? | Esporte | agendado 26/12/2026 (fila diária) |
+| ✅ | 111 | E se o Brasil não fosse conhecido como o país do futebol? | Esporte | agendado 27/12/2026 (fila diária) |
+| ✅ | 112 | E se Neymar tivesse jogado no Real Madrid? | Esporte | agendado 28/12/2026 (fila diária) |
 | ⬜ | 113 | E se Ronaldinho, Ronaldo Fenômeno e Kaká tivessem jogado juntos no auge? | Esporte | ideia |
 | ⬜ | 114 | E se Messi e CR7 fossem brasileiros? | Esporte | ideia |
 | ⬜ | 115 | E se Neymar nunca tivesse saído do Barcelona? | Esporte | ideia |

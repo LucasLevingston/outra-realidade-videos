@@ -80,6 +80,52 @@ def jogador(nome, idade='adulto', **over):
     c.update(base); c.update(idades); c.update(over)
     return c
 
+# ------------------------------------------------------------------ companheiros e rivais (vídeos de futebol)
+# nome: (pele, cor do cabelo, penteado, rosto, nariz, sobrancelha, boca, largura, altura, extras)
+_X = {
+    'cafu': ('#8a5536', '#140e0c', 'short', 'redondo', 'largo', 'normal', 'sorrisao', 1.0, .96, {}),
+    'maldini': ('#e0ac84', '#3a2416', 'liso_longo', 'quadrado', 'reto', 'grossa', 'normal', 1.08, 1.06, dict(iris='#4a7fb0')),
+    'pirlo': ('#e8b892', '#4a2e1a', 'liso_longo', 'fino', 'reto', 'reta', 'normal', .96, 1.0, dict(barba='rala')),
+    'shevchenko': ('#f0c4a0', '#8a5a30', 'short', 'oval', 'reto', 'angulada', 'timida', 1.02, 1.03, dict(iris='#5a86a8')),
+    'gerrard': ('#f2c2a2', '#7a5434', 'short', 'quadrado', 'normal', 'grossa', 'normal', 1.08, 1.03, dict(iris='#4a7a9a')),
+    'zidane': ('#d9a478', '#2a1c14', 'entradas', 'oval', 'reto', 'grossa', 'timida', 1.06, 1.06, dict(barba='rala')),
+    'adriano': ('#7a4a30', '#120c0a', 'short', 'cheio', 'largo', 'grossa', 'sorrisao', 1.22, 1.08, dict(barba='rala')),
+    'buffon': ('#e2ac84', '#2a1a10', 'topete', 'quadrado', 'normal', 'grossa', 'normal', 1.12, 1.09, dict(barba='rala')),
+    'roberto_carlos': ('#9a6040', '#201410', 'entradas', 'redondo', 'largo', 'normal', 'sorrisao', 1.14, .9, {}),
+    'petkovic': ('#e8b892', '#4a3222', 'short', 'fino', 'reto', 'reta', 'timida', .96, 1.02, dict(rugas=True)),
+    'ganso': ('#d59a70', '#2a1a12', 'topete', 'oval', 'reto', 'fina', 'timida', .92, 1.07, {}),
+    'xavi': ('#dca27a', '#1c130e', 'franja', 'redondo', 'reto', 'grossa', 'timida', .96, .93, dict(barba='rala')),
+    'iniesta': ('#f6d2bc', '#8a6a48', 'entradas', 'oval', 'normal', 'fina', 'timida', .9, .94, dict(iris='#6a5a3a')),
+    'thiago_silva': ('#8a5434', '#140e0c', 'short', 'quadrado', 'largo', 'normal', 'sorrisao', 1.1, 1.05, dict(barba='cavanhaque', bc='#1c120e')),
+    'julio_cesar': ('#d89a70', '#2a1a10', 'short', 'quadrado', 'normal', 'grossa', 'normal', 1.12, 1.08, dict(barba='rala')),
+    'di_maria': ('#e2ac84', '#3a2416', 'franja', 'fino', 'messi', 'normal', 'timida', .84, 1.01, {}),
+    'higuain': ('#dca27a', '#24170f', 'short', 'cheio', 'normal', 'grossa', 'normal', 1.14, 1.03, dict(barba='cheia', bc='#24170f')),
+    'neuer': ('#f2c8aa', '#d8b060', 'topete', 'quadrado', 'reto', 'reta', 'normal', 1.14, 1.1, dict(iris='#4a80b0')),
+    'suarez': ('#d8a076', '#17100c', 'franja', 'redondo', 'normal', 'grossa', 'dentuco', 1.08, 1.0, dict(barba='rala')),
+    'salah': ('#c08a62', '#1a120e', 'bigcurly', 'oval', 'normal', 'grossa', 'sorrisao', .98, .97, dict(barba='cheia', bc='#1a120e')),
+    'van_dijk': ('#a86e48', '#1a100c', 'bun', 'quadrado', 'largo', 'normal', 'timida', 1.14, 1.11, dict(barba='cavanhaque', bc='#1a100c')),
+    'de_jong': ('#f6d4bc', '#d8b46a', 'franja', 'oval', 'botao', 'fina', 'timida', .94, 1.04, dict(iris='#5a86a8')),
+    'ansu_fati': ('#4e2c1c', '#0e0908', 'mbappe', 'oval', 'largo', 'fina', 'sorrisao', .9, .99, {}),
+    'pedri': ('#f0c4a0', '#2a1a10', 'franja', 'oval', 'reto', 'grossa', 'timida', .86, .97, {}),
+    'gavi': ('#eeba93', '#4a3020', 'liso_longo', 'oval', 'botao', 'normal', 'timida', .9, .95, {}),
+    'yamal': ('#a8704a', '#1a100c', 'cr7_crianca', 'oval', 'botao', 'fina', 'sorrisao', .86, .97, dict(hs='#e0b44a')),
+    'lewandowski': ('#f0c4a0', '#3a2a1c', 'topete', 'quadrado', 'reto', 'reta', 'normal', 1.06, 1.07, dict(iris='#4a7a9a', barba='rala')),
+    'ramos': ('#d29b6e', '#2a1a10', 'messi', 'quadrado', 'reto', 'angulada', 'normal', 1.08, 1.04, dict(barba='cheia', bc='#2a1a10', tattoo=('e', 'd', 'pescoco'))),
+    'vinicius': ('#5c3420', '#100a08', 'pele', 'fino', 'largo', 'fina', 'sorrisao', .9, 1.0, dict(brinco='brilhante')),
+    'benzema': ('#c68c64', '#1a120e', 'short', 'oval', 'reto', 'grossa', 'timida', 1.08, 1.04, dict(barba='cheia', bc='#1a120e')),
+    'marcelo': ('#b47a50', '#1c120c', 'bigcurly', 'redondo', 'largo', 'normal', 'sorrisao', 1.0, .95, dict(barba='rala', hs='#7a5030')),
+    'coutinho': ('#6a3e28', '#120c0a', 'short', 'redondo', 'largo', 'normal', 'sorrisao', .98, .94, {}),
+    'careca': ('#c89068', '#1a120e', 'curly', 'oval', 'normal', 'grossa', 'sorrisao', 1.0, 1.01, dict(bigode=True, bc='#1a120e')),
+}
+EXTRAS = {}
+for _n, (_pele, _hc, _hair, _rosto, _nariz, _sobr, _boca, _larg, _alt, _ex) in _X.items():
+    EXTRAS[_n] = dict(dict(skin=_pele, hc=_hc, hs=light(_hc, .22), iris='#3a2416', hair=_hair, rosto=_rosto, nariz=_nariz, sobr=_sobr, boca=_boca, larg=_larg, alt=_alt, shoe='#ffffff'), **_ex)
+_jogador_base = jogador
+def jogador(nome, idade='adulto', **over):
+    if nome in EXTRAS:
+        return dict(dict(roupa='uni', shirt='#f4f0e8', pants='#2a2a3a', quem=nome), **dict(EXTRAS[nome], **over))
+    return _jogador_base(nome, idade, **over)
+
 # ------------------------------------------------------------------ formato do rosto: (meia-largura, maxilar x, maxilar y, meio queixo, queixo y)
 ROSTOS = {
     'redondo': (156, 118, 112, 50, 142), 'oval': (146, 100, 110, 36, 148), 'fino': (140, 92, 106, 28, 148), 'quadrado': (152, 126, 104, 56, 146),
@@ -228,6 +274,21 @@ def hair(c, cy):
         front = (''.join(C_(x, cy + y, 34, hc, 6) for x, y in top) + ''.join(C_(x * .96, cy + y - 6, 30, hc) for x, y in top)
                  + _cap(cy, 'M-146,-20 Q-150,-130 0,-150 Q150,-130 146,-20 Q124,-78 92,-86 Q60,-74 30,-94 Q0,-74 -34,-94 Q-62,-74 -94,-86 Q-126,-76 -146,-20Z', hc)
                  + ''.join(P(f'M{x - 14},{cy + y + 4} q4,-20 20,-14 q14,8 0,18', sw=5, stroke=hs) for x, y in top))
+    elif k == 'liso_longo':  # liso, comprido até o pescoço, repartido ao meio (Maldini, Pirlo)
+        back = P(Y(f'M-{S + 8},-60 Q-{S + 34},60 -{S + 6},152 Q-124,166 -96,132 L96,132 Q124,166 {S + 6},152 Q{S + 34},60 {S + 8},-60Z', cy), dark(hc, .16), 7)
+        front = (_cap(cy, f'M-{S},40 C-{S + 12},-120 -88,-166 0,-160 C88,-166 {S + 12},-120 {S},40 Q126,-20 108,-64 Q58,-70 6,-116 Q-48,-68 -108,-64 Q-126,-20 -{S},40Z', hc)
+                 + _locks(cy, hs, ['M-2,-150 Q-60,-132 -118,-62', 'M8,-150 Q66,-132 120,-62', 'M-132,-40 Q-150,30 -142,104', 'M132,-40 Q150,30 142,104'], 6))
+    elif k == 'entradas':  # raspado em volta, calvo no alto (Zidane)
+        front = (''.join(P(Y(f'M{q * (S - 2)},30 Q{q * (S + 6)},-70 {q * 88},-118 Q{q * 100},-60 {q * (S - 18)},-26 Q{q * (S - 8)},6 {q * (S - 2)},30Z', cy), hc, 5, op=.92) for q in (-1, 1))
+                 + E_(-34, cy - 112, 40, 18, '#fff', op=.3, rot=-20) + ''.join(C_(x, cy + y, 2.6, hc, op=.6) for x, y in ((-30, -138), (-8, -146), (16, -140), (34, -132), (2, -128))))
+    elif k == 'franja':  # franja lisa caída na testa (Pedri, Gavi, De Jong)
+        front = (_fade(cy, hc, S - 2)
+                 + _cap(cy, f'M-{S - 2},-14 Q-{S + 6},-140 0,-166 Q{S + 6},-140 {S - 2},-14 L122,-62 L104,-40 L84,-76 L56,-48 L34,-80 L4,-52 L-20,-84 L-52,-56 L-76,-86 L-104,-52 L-122,-70Z', hc)
+                 + _locks(cy, hs, ['M-20,-150 Q-70,-120 -84,-84', 'M20,-152 Q-10,-116 -22,-84', 'M62,-142 Q40,-110 36,-80', 'M100,-116 Q84,-96 84,-74'], 6))
+    elif k == 'topete':  # laterais baixas e topete penteado pra cima (Lewandowski, Buffon)
+        front = (_fade(cy, hc, S - 2)
+                 + _cap(cy, 'M-110,-88 Q-128,-148 -62,-170 Q-10,-214 56,-196 Q128,-182 112,-88 Q70,-116 20,-108 Q-50,-98 -110,-88Z', hc)
+                 + _locks(cy, hs, ['M-70,-108 Q-50,-170 24,-184', 'M-26,-112 Q4,-172 72,-176', 'M22,-114 Q56,-154 102,-142'], 7))
     else:  # estilo extra registrado por um projeto via flat2d._hair
         front = F._hair(k, hc, cy)
     return back, front
