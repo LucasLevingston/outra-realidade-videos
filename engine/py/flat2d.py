@@ -51,15 +51,8 @@ def bg_stadium(light='day', seed=7):
     """Estadio de futebol (Sao Januario): ceu, arquibancada com torcida, gramado com listras e linhas. light: day | sunset | night"""
     skies = {'day': ('#7fd0f5', '#c5ecfb', '#ffe36a'), 'sunset': ('#f07a6a', '#ffc58a', '#fff0b0'), 'night': ('#1b1840', '#43317a', '#fff3c4')}
     s1, s2, sun = skies[light]
-    rng = np.random.default_rng(seed)
+    import cenario as CN
     g = gid('st')
-    crowd_cols = ['#e8483a', '#ffd23f', '#4a9be8', '#2fbf71', '#ef6fa2', '#ffb347', '#f4f0e8', '#1d1a26']
-    crowd = ''
-    for row, y in enumerate((760, 830, 900, 970, 1040)):
-        for k in range(16):
-            x = 40 + k * 64 + (row % 2) * 30
-            c = crowd_cols[int(rng.integers(0, len(crowd_cols)))]
-            crowd += f'<circle cx="{x}" cy="{y}" r="16" fill="{c}" stroke="{OL}" stroke-width="4"/>'
     flood = ''.join(
         f'<rect x="{x}" y="120" width="14" height="420" fill="{OL}"/>'
         f'<rect x="{x - 70}" y="60" width="154" height="70" rx="10" fill="#f4f0e8" stroke="{OL}" stroke-width="6"/>'
@@ -70,12 +63,12 @@ def bg_stadium(light='day', seed=7):
              + f'<rect x="0" y="1120" width="{W}" height="14" fill="#f4f0e8"/>'
              f'<ellipse cx="540" cy="1520" rx="260" ry="90" fill="none" stroke="#f4f0e8" stroke-width="10"/>'
              f'<line x1="540" y1="1120" x2="540" y2="1920" stroke="#f4f0e8" stroke-width="8"/>'
-             f'<rect x="340" y="1120" width="400" height="120" fill="none" stroke="#f4f0e8" stroke-width="8"/>')
+             f'<rect x="340" y="1120" width="400" height="120" fill="none" stroke="#f4f0e8" stroke-width="8"/>' + CN.grama())
     stands = (f'<rect x="0" y="700" width="{W}" height="420" fill="#5a4a8a" stroke="{OL}" stroke-width="6"/>'
               f'<rect x="0" y="700" width="{W}" height="26" fill="#f4f0e8" opacity=".8"/>'
-              + crowd)
+              + CN.arquibancada(seed) + CN.cobertura() + CN.faixas_e_placas())
     sun_el = f'<circle cx="880" cy="300" r="80" fill="{sun}" stroke="{OL}" stroke-width="5"/>'
-    return svg(f'<defs>{grad(g, s1, s2)}</defs><rect width="{W}" height="{H}" fill="url(#{g})"/>{sun_el}{flood}{stands}{field}')
+    return svg(f'<defs>{grad(g, s1, s2)}</defs><rect width="{W}" height="{H}" fill="url(#{g})"/>{sun_el}{flood}{stands}{field}{CN.tag("estadio")}')
 
 def _windows(x0, y0, x1, y1, col, step=(58, 70), size=(26, 34), seed=1, lit=1.0, off='#3a3566'):
     rng = np.random.default_rng(seed); out = []
@@ -127,6 +120,8 @@ def bg_city(mode='day', seed=3):
     road = (f'<rect x="0" y="1520" width="{W}" height="400" fill="{"#3b3a52" if mode != "day" else "#5d5f73"}"/>'
             f'<rect x="0" y="1510" width="{W}" height="26" fill="{"#57557a" if mode != "day" else "#c9c9d6"}" stroke="{OL}" stroke-width="4"/>'
             + ''.join(f'<rect x="{x}" y="1740" width="110" height="16" rx="6" fill="#f2efe6"/>' for x in range(20, W, 220)))
+    import cenario as CN
+    road = CN.cidade_detalhes(mode, seed) + road + CN.tag('cidade')
     return svg(f'<defs>{sky}</defs><rect width="{W}" height="{H}" fill="url(#{sid})"/>{extra}{"".join(b)}{road}')
 
 def _window_frame(x, y, w, h, sky1, sky2, sun=None):
@@ -145,6 +140,9 @@ def bg_room(kind='bedroom', light='day'):
     wall = walls[light]; fl = floor[light]; s1, s2, sun = skies[light]
     body = [f'<rect width="{W}" height="{H}" fill="{wall}"/>',
             f'<rect x="0" y="1380" width="{W}" height="540" fill="{fl}"/><rect x="0" y="1370" width="{W}" height="22" fill="#fff" opacity=".55"/>']
+    import cenario as CN
+    atras, frente = CN.comodo(kind, light)
+    body.append(atras)
     if kind == 'bedroom':
         body += [_window_frame(600, 330, 360, 420, s1, s2, sun),
                  f'<rect x="120" y="360" width="250" height="320" rx="8" fill="#7ec8a0" stroke="{OL}" stroke-width="6"/><circle cx="245" cy="490" r="70" fill="#ffd36a" stroke="{OL}" stroke-width="6"/>',
@@ -212,28 +210,28 @@ def bg_room(kind='bedroom', light='day'):
                  + ''.join(f'<rect x="{x}" y="640" width="150" height="190" rx="10" fill="#fff8e6" stroke="{OL}" stroke-width="5"/>' for x in (90, 465, 840)),
                  f'<rect x="40" y="1330" width="1000" height="70" rx="16" fill="#e85d4a" stroke="{OL}" stroke-width="7"/>'
                  + ''.join(f'<ellipse cx="{x}" cy="1330" rx="80" ry="22" fill="#fff" stroke="{OL}" stroke-width="5"/>' for x in (180, 540, 900))]
-    return svg(''.join(body))
+    return svg(''.join(body) + frente + (CN.tag('interior') if kind in ('kitchen', 'living', 'classroom') else ''))
 
 # ------------------------------------------------------------------ personagens cabeça-de-feijão
 SKIN = {'a': '#c98a5e', 'b': '#e0a878', 'c': '#8d5a3b', 'd': '#f2c49b'}
 CAST = {
-    'caio': dict(skin='a', hair='curly', hc='#1d1a26', shirt='#4a9be8', pants='#2f3a66', shoe='#1d1a26'),
-    'rafa': dict(skin='b', hair='short', hc='#3a2618', shirt='#3a3a4e', pants='#2a2a3a', shoe='#ffffff'),
-    'chefe': dict(skin='c', hair='short', hc='#9a96a8', shirt='#2a2a3a', pants='#2a2a3a', shoe='#1d1a26', glasses=True),
-    'mae':  dict(skin='b', hair='bun', hc='#b9b4c4', shirt='#8f6cc9', pants='#5a4688', shoe='#3a2a4a', glasses=True),
-    'tia':  dict(skin='c', hair='bigcurly', hc='#8a3a2e', shirt='#ef6fa2', pants='#6a3a5a', shoe='#3a2a4a', glasses=True, earrings=True),
-    'beto': dict(skin='b', hair='short', hc='#3a2616', shirt='#2fbf71', pants='#2f3a66', shoe='#1d1a26'),
-    'irmao': dict(skin='b', hair='curly', hc='#3a2616', shirt='#ffb347', pants='#3c3c5a', shoe='#1d1a26'),
-    'pai':  dict(skin='b', hair='short', hc='#6b6878', shirt='#3a8dde', pants='#3c3c5a', shoe='#1d1a26', glasses=True),
-    'vo':   dict(skin='d', hair='bun', hc='#eceaf2', shirt='#6fbf9f', pants='#4a6a5a', shoe='#3a2a4a', glasses=True, earrings=True),
-    'prof': dict(skin='c', hair='short', hc='#9a96a8', shirt='#a26b45', pants='#3c3c5a', shoe='#1d1a26', glasses=True),
-    'caixa': dict(skin='c', hair='bob', hc='#1d1a26', shirt='#e8483a', pants='#2f3a66', shoe='#1d1a26'),
-    'p1':   dict(skin='d', hair='short', hc='#5a3a22', shirt='#ffb347', pants='#3c3c5a', shoe='#1d1a26'),
-    'p2':   dict(skin='c', hair='short', hc='#1d1a26', shirt='#5fc3a8', pants='#3c3c5a', shoe='#1d1a26'),
-    'p3':   dict(skin='b', hair='bob', hc='#e0b040', shirt='#e85d4a', pants='#3c3c5a', shoe='#1d1a26'),
-    'sonia': dict(skin='b', hair='bob', hc='#5a3018', shirt='#9fd0f0', pants='#9fd0f0', shoe='#ff8fb8'),  # pijama azul-claro + sandália rosa
-    'leo':  dict(skin='b', hair='short', hc='#1d1a26', shirt='#1d1a26', pants='#f4f0e8', shoe='#1d1a26'),  # #107: torcedor do Vasco, camisa preta
-    'dez':  dict(skin='b', hair='short', hc='#1d1a26', shirt='#f4f0e8', pants='#1d1a26', shoe='#1d1a26'),  # #107: o camisa dez, camisa branca
+    'caio': dict(skin='a', hair='curly', hc='#1d1a26', shirt='#4a9be8', pants='#2f3a66', shoe='#f4f0e8', estampa='listras', sardas=True),
+    'rafa': dict(skin='b', hair='short', hc='#3a2618', shirt='#3a3a4e', pants='#2a2a3a', shoe='#ffffff', barba='rala', sobr='grossa'),
+    'chefe': dict(skin='c', hair='calvo', hc='#9a96a8', shirt='#2a2a3a', pants='#2a2a3a', shoe='#1d1a26', glasses=True, roupa='terno', bigode=True, rugas=True, larg=1.12),
+    'mae':  dict(skin='b', hair='bun', hc='#b9b4c4', shirt='#8f6cc9', pants='#5a4688', shoe='#3a2a4a', glasses=True, roupa='vestido', estampa='flores', cilios=True, rugas=True, brinco='perola'),
+    'tia':  dict(skin='c', hair='bigcurly', hc='#8a3a2e', shirt='#ef6fa2', pants='#6a3a5a', shoe='#3a2a4a', glasses=True, earrings=True, brinco='argola', cilios=True, roupa='vestido', estampa='flores', batom='#c8304a'),
+    'beto': dict(skin='b', hair='short', hc='#3a2616', shirt='#2fbf71', pants='#2f3a66', shoe='#1d1a26', bigode=True, roupa='polo', sobr='grossa'),
+    'irmao': dict(skin='b', hair='curly', hc='#3a2616', shirt='#ffb347', pants='#3c3c5a', shoe='#1d1a26', sardas=True, rosto='crianca', larg=0.86),
+    'pai':  dict(skin='b', hair='short', hc='#6b6878', shirt='#3a8dde', pants='#3c3c5a', shoe='#1d1a26', glasses=True, bigode=True, roupa='polo', rugas=True, larg=1.08),
+    'vo':   dict(skin='d', hair='bun', hc='#eceaf2', shirt='#6fbf9f', pants='#4a6a5a', shoe='#3a2a4a', glasses=True, earrings=True, brinco='perola', rugas=True, cilios=True, roupa='vestido', estampa='flores'),
+    'prof': dict(skin='c', hair='calvo', hc='#9a96a8', shirt='#a26b45', pants='#3c3c5a', shoe='#1d1a26', glasses=True, roupa='terno', gravata='#2f6b4f', rugas=True),
+    'caixa': dict(skin='c', hair='bob', hc='#1d1a26', shirt='#e8483a', pants='#2f3a66', shoe='#1d1a26', cilios=True, roupa='polo', brinco='ouro'),
+    'p1':   dict(skin='d', hair='short', hc='#5a3a22', shirt='#ffb347', pants='#3c3c5a', shoe='#1d1a26', sardas=True),
+    'p2':   dict(skin='c', hair='curly', hc='#1d1a26', shirt='#5fc3a8', pants='#3c3c5a', shoe='#f4f0e8', estampa='listras', cor2='#f4f0e8'),
+    'p3':   dict(skin='b', hair='bob', hc='#e0b040', shirt='#e85d4a', pants='#3c3c5a', shoe='#1d1a26', cilios=True, sardas=True),
+    'sonia': dict(skin='b', hair='bob', hc='#5a3018', shirt='#9fd0f0', pants='#9fd0f0', shoe='#ff8fb8', cilios=True, roupa='manga'),  # pijama azul-claro + sandália rosa
+    'leo':  dict(skin='b', hair='short', hc='#1d1a26', shirt='#1d1a26', pants='#f4f0e8', shoe='#1d1a26', estampa='faixa', bone='#1d1a26', barba='rala', sobr='grossa'),  # #107: torcedor do Vasco, camisa preta
+    'dez':  dict(skin='b', hair='short', hc='#1d1a26', shirt='#f4f0e8', pants='#1d1a26', shoe='#1d1a26', roupa='uni'),  # #107: o camisa dez, camisa branca
 }
 
 def _arm(x0, y0, pts, col, skin):
@@ -275,101 +273,15 @@ def _hair(kind, hc, cy):
         return f'<path d="M-165,{cy + 70} Q-170,{cy - 160} 0,{cy - 150} Q170,{cy - 160} 165,{cy + 70} L120,{cy + 70} Q110,{cy - 70} 0,{cy - 80} Q-110,{cy - 70} -120,{cy + 70}Z" fill="{hc}" stroke="{OL}" stroke-width="6"/>'
     return f'<path d="M-148,{cy - 5} Q-150,{cy - 150} 0,{cy - 145} Q150,{cy - 150} 148,{cy - 5} Q90,{cy - 85} 0,{cy - 88} Q-90,{cy - 85} -148,{cy - 5}Z" fill="{hc}" stroke="{OL}" stroke-width="6"/>'
 
-def _face(cid, face, cy, glasses):
-    ey = cy + 5
-    brows = {'surprise': (-28, -28, 0), 'worried': (-18, -18, 12), 'angry': (-14, -14, -14)}.get(face, (-22, -22, 0))
-    b = (f'<path d="M-78,{ey + brows[0] - 10 + brows[2]} Q-50,{ey + brows[0] - 28} -22,{ey + brows[0] - 12}" fill="none" stroke="{OL}" stroke-width="8" stroke-linecap="round"/>'
-         f'<path d="M22,{ey + brows[1] - 12} Q50,{ey + brows[1] - 28} 78,{ey + brows[1] - 10 + brows[2]}" fill="none" stroke="{OL}" stroke-width="8" stroke-linecap="round"/>')
-    if face in ('happy', 'laugh'):
-        eyes = (f'<path d="M-68,{ey + 4} Q-50,{ey - 16} -32,{ey + 4}" fill="none" stroke="{OL}" stroke-width="9" stroke-linecap="round"/>'
-                f'<path d="M32,{ey + 4} Q50,{ey - 16} 68,{ey + 4}" fill="none" stroke="{OL}" stroke-width="9" stroke-linecap="round"/>')
-    else:
-        r = 17 if face in ('surprise', 'creepy') else 14
-        if face == 'creepy':
-            eyes = (f'<circle cx="-50" cy="{ey}" r="30" fill="#fff" stroke="{OL}" stroke-width="6"/><circle cx="50" cy="{ey}" r="30" fill="#fff" stroke="{OL}" stroke-width="6"/>'
-                    f'<circle cx="-50" cy="{ey}" r="11" fill="{OL}"/><circle cx="50" cy="{ey}" r="11" fill="{OL}"/>')
-        if face != 'creepy':
-            eyes = (f'<circle cx="-50" cy="{ey}" r="{r}" fill="{OL}"/><circle cx="50" cy="{ey}" r="{r}" fill="{OL}"/>'
-                    f'<circle cx="-45" cy="{ey - 5}" r="5" fill="#fff"/><circle cx="55" cy="{ey - 5}" r="5" fill="#fff"/>')
-    my = cy + 78
-    closed = {'happy': f'<path d="M-40,{my - 8} Q0,{my + 30} 40,{my - 8}" fill="#7a2a3a" stroke="{OL}" stroke-width="7" stroke-linejoin="round"/>',
-              'laugh': f'<path d="M-52,{my - 14} Q0,{my + 52} 52,{my - 14}Z" fill="#7a2a3a" stroke="{OL}" stroke-width="7"/><path d="M-26,{my + 14} Q0,{my + 32} 26,{my + 14}" fill="#e86a7a"/>',
-              'surprise': f'<ellipse cx="0" cy="{my + 4}" rx="24" ry="30" fill="#7a2a3a" stroke="{OL}" stroke-width="7"/>',
-              'worried': f'<path d="M-32,{my + 8} Q-16,{my - 6} 0,{my + 6} Q16,{my + 16} 32,{my + 2}" fill="none" stroke="{OL}" stroke-width="8" stroke-linecap="round"/>',
-              'sleepy': f'<path d="M-22,{my + 4} L22,{my + 4}" stroke="{OL}" stroke-width="8" stroke-linecap="round"/>',
-              'creepy': f'<path d="M-62,{my - 12} Q0,{my + 40} 62,{my - 12} Z" fill="#fff" stroke="{OL}" stroke-width="7" stroke-linejoin="round"/>'
-                        + ''.join(f'<line x1="{x}" y1="{my - 10}" x2="{x}" y2="{my + 14}" stroke="{OL}" stroke-width="4"/>' for x in (-36, -12, 12, 36)),
-              }.get(face, f'<path d="M-34,{my - 2} Q0,{my + 22} 34,{my - 2}" fill="none" stroke="{OL}" stroke-width="8" stroke-linecap="round"/>')
-    opn = f'<ellipse cx="0" cy="{my + 6}" rx="34" ry="26" fill="#7a2a3a" stroke="{OL}" stroke-width="7"/><ellipse cx="0" cy="{my + 18}" rx="18" ry="9" fill="#e86a7a"/>'
-    if face == 'sleepy':
-        eyes = (f'<path d="M-70,{ey} L-30,{ey}" stroke="{OL}" stroke-width="9" stroke-linecap="round"/><path d="M30,{ey} L70,{ey}" stroke="{OL}" stroke-width="9" stroke-linecap="round"/>')
-    gl = ''
-    if glasses:
-        gl = (f'<circle cx="-50" cy="{ey}" r="36" fill="#ffffff" fill-opacity=".18" stroke="{OL}" stroke-width="7"/><circle cx="50" cy="{ey}" r="36" fill="#ffffff" fill-opacity=".18" stroke="{OL}" stroke-width="7"/>'
-              f'<line x1="-14" y1="{ey}" x2="14" y2="{ey}" stroke="{OL}" stroke-width="7"/>')
-    return (f'<g id="{cid}-eyes" style="transform-box:fill-box;transform-origin:50% 50%">{eyes}</g>{b}{gl}'
-            f'<ellipse cx="-92" cy="{cy + 48}" rx="26" ry="15" fill="#ff7a8a" opacity=".45"/><ellipse cx="92" cy="{cy + 48}" rx="26" ry="15" fill="#ff7a8a" opacity=".45"/>'
-            f'<g id="{cid}-mc">{closed}</g><g id="{cid}-mo" style="opacity:0">{opn}</g>')
+def jogador(nome, idade='adulto', **over):
+    """caricatura pronta (messi | neymar | cr7; crianca | jovem | adulto) para pôr em CAST; ver elenco.py"""
+    import elenco
+    return elenco.jogador(nome, idade, **over)
 
 def char(cid, who, x, y, scale=1.0, pose='hang', face='neutral', flip=False, props=(), headonly=False):
-    """Personagem em pé com os pés em (x, y) na tela. props: phone, helmet, sunglasses, card, jacket."""
-    c = CAST[who]; sk = SKIN[c['skin']]; cy = -575
-    st = c['shirt']
-    if 'jacket' in props: st = '#e8483a'
-    al, ar = ARMS[pose]
-    arms = _arm(-92, -395, al, st, sk) + _arm(92, -395, ar, st, sk)
-    phone = ''
-    if 'phone' in props:
-        hx, hy = ar[-1]
-        phone = f'<rect x="{hx - 30}" y="{hy - 70}" width="62" height="105" rx="12" fill="#2a2840" stroke="{OL}" stroke-width="6"/><rect x="{hx - 21}" y="{hy - 60}" width="44" height="78" rx="6" fill="#7fe0c0"/>'
-        arms = _arm(-92, -395, al, st, sk) + _arm(92, -395, ar, st, sk) + phone
-    legs = (f'<rect x="-66" y="-210" width="48" height="200" rx="20" fill="{c["pants"]}" stroke="{OL}" stroke-width="7"/>'
-            f'<rect x="18" y="-210" width="48" height="200" rx="20" fill="{c["pants"]}" stroke="{OL}" stroke-width="7"/>'
-            f'<ellipse cx="-48" cy="-6" rx="40" ry="20" fill="{c["shoe"]}" stroke="{OL}" stroke-width="6"/><ellipse cx="48" cy="-6" rx="40" ry="20" fill="{c["shoe"]}" stroke="{OL}" stroke-width="6"/>')
-    torso = f'<path d="M-112,-200 L-112,-360 Q-112,-430 -40,-432 L40,-432 Q112,-430 112,-360 L112,-200 Z" fill="{st}" stroke="{OL}" stroke-width="8"/>'
-    if 'jacket' in props:
-        torso += f'<rect x="-112" y="-330" width="224" height="26" fill="#f4f0e8"/>'
-    head = (f'<circle cx="-150" cy="{cy + 20}" r="26" fill="{sk}" stroke="{OL}" stroke-width="6"/><circle cx="150" cy="{cy + 20}" r="26" fill="{sk}" stroke="{OL}" stroke-width="6"/>'
-            f'<path d="M0,{cy - 140} C110,{cy - 140} 158,{cy - 70} 156,{cy + 10} C154,{cy + 100} 95,{cy + 140} 0,{cy + 142} C-95,{cy + 140} -154,{cy + 100} -156,{cy + 10} C-158,{cy - 70} -110,{cy - 140} 0,{cy - 140}Z" fill="{sk}" stroke="{OL}" stroke-width="8"/>')
-    if c.get('earrings'):
-        head += f'<circle cx="-152" cy="{cy + 60}" r="12" fill="#ffd23f" stroke="{OL}" stroke-width="4"/><circle cx="152" cy="{cy + 60}" r="12" fill="#ffd23f" stroke="{OL}" stroke-width="4"/>'
-    hair = _hair(c['hair'], c['hc'], cy)
-    back_hair = hair if c['hair'] == 'bigcurly' else ''
-    front_hair = '' if c['hair'] == 'bigcurly' else hair
-    if c['hair'] == 'bigcurly':
-        front_hair = f'<path d="M-150,{cy - 20} Q-120,{cy - 140} 0,{cy - 140} Q120,{cy - 140} 150,{cy - 20} Q60,{cy - 95} 0,{cy - 92} Q-60,{cy - 95} -150,{cy - 20}Z" fill="{c["hc"]}" stroke="{OL}" stroke-width="6"/>'
-    extras = ''
-    if 'sunglasses' in props:
-        extras += f'<rect x="-100" y="{cy - 22}" width="200" height="54" rx="22" fill="{OL}"/><rect x="-80" y="{cy - 14}" width="60" height="8" rx="4" fill="#fff" opacity=".5"/>'
-    if 'pajama' in props:
-        torso += ''.join(f'<circle cx="{x}" cy="{y}" r="11" fill="#fff" opacity=".85"/>' for x, y in ((-60, -380), (10, -400), (70, -360), (-40, -300), (40, -280), (-70, -240), (60, -230)))
-        legs += ''.join(f'<circle cx="{x}" cy="{y}" r="9" fill="#fff" opacity=".85"/>' for x, y in ((-42, -170), (-48, -90), (42, -140), (40, -60)))
-    if 'eyebags' in props:
-        extras += f'<path d="M-82,{cy + 32} Q-50,{cy + 52} -18,{cy + 32}" fill="none" stroke="#7a5aa0" stroke-width="7" stroke-linecap="round" opacity=".8"/><path d="M18,{cy + 32} Q50,{cy + 52} 82,{cy + 32}" fill="none" stroke="#7a5aa0" stroke-width="7" stroke-linecap="round" opacity=".8"/>'
-    if 'messy' in props:
-        extras += ''.join(f'<path d="M{x},{cy - 140} q{d},-60 {d * 2},-20" fill="none" stroke="#5a3018" stroke-width="12" stroke-linecap="round"/>' for x, d in ((-60, -18), (-10, 14), (40, 20), (90, 16)))
-    if 'pimple' in props:
-        extras += f'<circle cx="38" cy="{cy - 70}" r="17" fill="#e8483a" stroke="{OL}" stroke-width="5"/><circle cx="33" cy="{cy - 75}" r="5" fill="#fff" opacity=".7"/>'
-    if 'helmet' in props:
-        front_hair = f'<path d="M-170,{cy + 40} Q-175,{cy - 175} 0,{cy - 172} Q175,{cy - 175} 170,{cy + 40}Z" fill="#e8483a" stroke="{OL}" stroke-width="8"/><rect x="-120" y="{cy - 35}" width="240" height="60" rx="26" fill="#3a3a5a" stroke="{OL}" stroke-width="6"/>'
-        back_hair = ''
-    # 6C: sombra em dois tons (lado oposto à luz) + rim light (lado da luz)
-    if not c.get('flat'):
-        rim = c.get('rim', '#fff4d6')
-        torso += (f'<path d="M40,-432 Q112,-430 112,-360 L112,-200 L52,-200 Q78,-300 40,-432Z" fill="#14101c" opacity=".16"/>'
-                  f'<path d="M-104,-215 L-104,-360 Q-104,-418 -50,-424" fill="none" stroke="{rim}" stroke-width="7" stroke-linecap="round" opacity=".75"/>')
-        legs += (f'<rect x="38" y="-206" width="24" height="192" rx="10" fill="#14101c" opacity=".16"/>')
-        head += (f'<path d="M60,{cy - 130} C130,{cy - 110} 158,{cy - 40} 154,{cy + 20} C150,{cy + 100} 95,{cy + 138} 10,{cy + 140} C90,{cy + 110} 128,{cy + 40} 60,{cy - 130}Z" fill="#14101c" opacity=".13"/>'
-                 f'<path d="M-140,{cy + 40} C-152,{cy - 40} -120,{cy - 112} -50,{cy - 132}" fill="none" stroke="{rim}" stroke-width="8" stroke-linecap="round" opacity=".8"/>')
-    face_g = _face(cid, face, cy, c.get('glasses'))
-    shadow = '<ellipse cx="0" cy="0" rx="135" ry="20" fill="#000" opacity=".16"/>'
-    body = '' if headonly else f'{shadow}{legs}{torso}{arms}'
-    fl = ' scale(-1,1)' if flip else ''
-    inner = (f'<g id="{cid}-b">{body}<g id="{cid}-h" style="transform-box:fill-box;transform-origin:50% 90%">{back_hair}{head}{face_g}{front_hair}{extras}</g></g>')
-    vb_top = -800
-    w = 560 * scale; h = 830 * scale
-    return (f'<svg id="{cid}" class="ch" viewBox="-280 {vb_top} 560 830" width="{w:.0f}" height="{h:.0f}" '
-            f'style="left:{x - w / 2:.0f}px;top:{y - h + 30 * scale:.0f}px;transform:{"scaleX(-1)" if flip else "none"}"><g>{inner}</g></svg>')
+    """Personagem em pé com os pés em (x, y) na tela. props: phone, helmet, sunglasses, card, jacket. Desenho em elenco.py."""
+    import elenco
+    return elenco.draw(CAST[who], cid, x, y, scale, pose, face, flip, props, headonly)
 
 # ------------------------------------------------------------------ objetos
 def moto_svg(x, y, scale=1.0, mid='moto'):
@@ -679,7 +591,7 @@ class Comp:
         s.proj = proj; s.total = round(total, 3); s.els = []; s.tl = []; s.n = 0; s.sfx_list = []; s.amb = []; s.music = []; s.scenes = []
 
     def nid(s, p='e'):
-        s.n += 1; return f'{p}{s.n}'
+        s.n += 1; return f'q{p}{s.n}'
 
     # --- cena: fundo + personagens dentro da câmera
     def scene(s, t0, t1, bg, chars=(), cam='push', amount=0.07, shake=(), rot=0.0, origin='50% 50%', x0=0, x1=0, mood=None, amb=None, whoosh=True,
@@ -698,6 +610,8 @@ class Comp:
             dx = (k * 197 + 61) % W; dy = 300 + (k * 331) % 1300; r = 3 + (k % 3) * 2
             dd += f'<div id="{i}d{k}" style="position:absolute;left:{dx}px;top:{dy}px;width:{r * 2}px;height:{r * 2}px;border-radius:50%;background:{dust_col};opacity:.75;box-shadow:0 0 10px {dust_col}"></div>'
             s.tl.append(f'tl.fromTo("#{i}d{k}",{{x:0,y:0,opacity:.25}},{{x:{(k % 5 - 2) * 30},y:{-60 - (k % 4) * 30},opacity:.85,duration:{dur:.3f},ease:"sine.inOut"}},{st:.3f});')
+        import cenario as CN
+        bg += ''.join(CN.vida(s, k, st, t1) for k in dict.fromkeys(re.findall(r'<!--cen:(\w+)-->', bg)))
         s.els.append(f'<div id="{i}" class="clip scene" data-start="{st:.3f}" data-duration="{dur:.3f}"><div id="{i}k" class="shk"><div id="{i}c" class="cam" style="transform-origin:{origin}">{bg}{beams}{"".join(chars)}{dd}{fg}</div></div>{vignette(vig) if vig else ""}</div>')
         if st < t0:
             s.tl.append(f'tl.fromTo("#{i}",{{opacity:0}},{{opacity:1,duration:{XF:.2f},ease:"sine.inOut"}},{st:.3f});')
@@ -734,11 +648,11 @@ class Comp:
         """Respiração (balanço), piscadas a cada ~2,6 s e boca mexendo nas falas."""
         n = max(1, int((t1 - t0) / 0.9))
         s.tl.append(f'tl.fromTo("#{cid}-b",{{y:0}},{{y:-{bob},duration:0.9,repeat:{n},yoyo:true,ease:"sine.inOut"}},{t0:.3f});')
-        s.tl.append(f'tl.fromTo("#{cid}-h",{{rotation:-1.2}},{{rotation:1.2,duration:1.3,repeat:{max(1, int((t1 - t0) / 1.3))},yoyo:true,ease:"sine.inOut"}},{t0:.3f});')
+        s.tl.append(f'tl.fromTo("#{cid}-h",{{rotation:-1.2}},{{rotation:1.2,transformOrigin:"50% 90%",duration:1.3,repeat:{max(1, int((t1 - t0) / 1.3))},yoyo:true,ease:"sine.inOut"}},{t0:.3f});')
         if blink:
             t = t0 + 0.9
             while t < t1 - 0.2:
-                s.tl.append(f'tl.to("#{cid}-eyes",{{scaleY:0.08,duration:0.06,yoyo:true,repeat:1}},{t:.3f});'); t += 2.6
+                s.tl.append(f'tl.to("#{cid}-eyes",{{scaleY:0.08,transformOrigin:"50% 50%",duration:0.06,yoyo:true,repeat:1}},{t:.3f});'); t += 2.6
         for a, b in talk:
             t = a; k = 0
             while t < b:
