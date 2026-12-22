@@ -54,6 +54,9 @@ def jogador(nome, idade='adulto', **over):
         'ronaldinho': dict(skin='#a8704a', hc='#17100e', hs='#4a3428', iris='#2e1c12', sobr='fina', nariz='largo', rosto='ronaldinho', larg=0.98, alt=1.02, shoe='#ffd23f'),
         'ronaldo': dict(skin='#b87f56', hc='#1c1410', hs='#4a3426', iris='#35210f', sobr='normal', nariz='largo', rosto='ronaldo', larg=1.14, alt=1.01, shoe='#e8e8f0'),
         'kaka': dict(skin='#f0c4a0', hc='#3b2414', hs='#6e4a2a', iris='#4a2e18', sobr='reta', nariz='reto', rosto='kaka', larg=0.96, alt=1.07, shoe='#ffffff'),
+        'mbappe': dict(skin='#8a5434', hc='#160f0e', hs='#3a2a22', iris='#2e1c10', sobr='fina', nariz='largo', rosto='mbappe', larg=0.98, alt=1.03, shoe='#ff5fa8'),
+        'pele': dict(skin='#70412a', hc='#120c0a', hs='#3a2b25', iris='#24160e', sobr='normal', nariz='largo', rosto='pele', larg=1.04, alt=0.98, shoe='#22213a'),
+        'maradona': dict(skin='#d69a72', hc='#1a1210', hs='#5a4034', iris='#2e1c12', sobr='grossa', nariz='normal', rosto='maradona', larg=1.18, alt=0.9, shoe='#1d1a26'),
     }[nome]
     idades = {
         ('ronaldinho', 'adulto'): dict(hair='ronaldinho', boca='dentuco', barba='cavanhaque', bc='#1c130f', faixa='#f7f5ee'),
@@ -68,6 +71,10 @@ def jogador(nome, idade='adulto', **over):
         ('cr7', 'crianca'): dict(sobr='normal', hair='cr7_crianca', rosto='crianca', nariz='botao', larg=0.85, alt=0.97, boca='sorrisao'),
         ('cr7', 'jovem'): dict(hair='cr7_jovem', rosto='cr7_jovem', larg=1.0, alt=1.02, boca='sorrisao', hs='#d9a441', brinco='brilhante'),
         ('cr7', 'adulto'): dict(hair='cr7', boca='sorrisao', brinco='brilhante'),
+        ('mbappe', 'jovem'): dict(hair='mbappe', boca='sorrisao'),
+        ('mbappe', 'adulto'): dict(hair='mbappe', boca='sorrisao', barba='rala'),
+        ('pele', 'adulto'): dict(hair='pele', boca='sorrisao'),
+        ('maradona', 'adulto'): dict(hair='maradona'),
     }[(nome, idade)]
     c = dict(roupa='uni', shirt='#f4f0e8', pants='#2a2a3a', quem=nome)
     c.update(base); c.update(idades); c.update(over)
@@ -80,6 +87,7 @@ ROSTOS = {
     'messi': (147, 116, 100, 40, 148), 'messi_jovem': (144, 102, 104, 34, 146), 'neymar': (136, 90, 106, 26, 154),
     'cr7': (150, 134, 104, 58, 154), 'cr7_jovem': (145, 122, 102, 46, 151),
     'ronaldinho': (141, 100, 110, 34, 154), 'ronaldo': (158, 134, 112, 56, 146), 'kaka': (141, 112, 108, 42, 154),
+    'mbappe': (141, 102, 108, 38, 149), 'pele': (148, 118, 106, 48, 147), 'maradona': (159, 132, 108, 58, 142),
 }
 def head_path(rosto):
     s, jx, jy, ch, cy_ = ROSTOS[rosto]
@@ -202,6 +210,24 @@ def hair(c, cy):
         front = (_fade(cy, hc, S - 2)
                  + _cap(cy, 'M-142,-22 Q-156,-132 -60,-164 Q20,-196 96,-166 Q158,-136 142,-22 Q130,-74 112,-92 Q72,-86 30,-112 Q-10,-78 -70,-86 Q-104,-94 -118,-76 Q-132,-56 -142,-22Z', hc)
                  + _locks(cy, hs, ['M28,-126 Q-20,-108 -86,-112', 'M38,-148 Q-20,-150 -108,-122', 'M50,-164 Q0,-182 -70,-156', 'M48,-124 Q80,-122 116,-106', 'M60,-150 Q104,-148 130,-112'], 7))
+    elif k == 'mbappe':  # máquina bem baixa, contorno da testa desenhado a navalha
+        front = (_fade(cy, hc, S - 3)
+                 + P(Y('M-126,-40 Q-134,-128 -54,-150 Q0,-164 54,-150 Q134,-128 126,-40 L112,-88 Q60,-104 0,-102 Q-60,-104 -112,-88Z', cy), hc, 5, op=.94)
+                 + ''.join(C_(x, cy + y, 2.8, hs) for y, xs in ((-138, range(-52, 60, 18)), (-124, range(-86, 94, 18)), (-111, range(-104, 108, 19))) for x in xs))
+    elif k == 'pele':  # curto e crespo, arredondado, com risca de lado
+        pts = [(-118, -82), (-90, -116), (-54, -134), (-14, -144), (30, -142), (70, -128), (102, -106), (122, -74)]
+        front = (_fade(cy, hc, S - 2) + ''.join(C_(x, cy + y, 24, hc, 6) for x, y in pts)
+                 + _cap(cy, 'M-138,-40 Q-138,-138 0,-154 Q138,-138 138,-40 Q122,-90 80,-98 Q30,-84 -10,-100 Q-60,-108 -106,-88 Q-130,-70 -138,-40Z', hc)
+                 + _locks(cy, hs, ['M-62,-106 Q-74,-132 -66,-152'], 7)
+                 + ''.join(P(f'M{x - 8},{cy + y + 4} q8,-14 18,0', sw=4, stroke=hs) for x, y in pts))
+    elif k == 'maradona':  # juba preta cacheada, cheia, até a nuca
+        pts = [(-160, -30), (-170, 34), (-160, 98), (-132, 138), (160, -30), (170, 34), (160, 98), (132, 138), (-136, -92), (136, -92), (-82, -138), (82, -138), (-22, -162), (32, -160)]
+        back = ''.join(C_(x, cy + y, 48, hc, 7) for x, y in pts) + ''.join(C_(x * .95, cy + y, 43, hc) for x, y in pts)
+        back += ''.join(P(f'M{x - 18},{cy + y} q4,-24 24,-18 q18,10 0,22', sw=5, stroke=hs) for x, y in pts)
+        top = [(-108, -96), (-66, -122), (-18, -132), (32, -130), (80, -116), (116, -88)]
+        front = (''.join(C_(x, cy + y, 34, hc, 6) for x, y in top) + ''.join(C_(x * .96, cy + y - 6, 30, hc) for x, y in top)
+                 + _cap(cy, 'M-146,-20 Q-150,-130 0,-150 Q150,-130 146,-20 Q124,-78 92,-86 Q60,-74 30,-94 Q0,-74 -34,-94 Q-62,-74 -94,-86 Q-126,-76 -146,-20Z', hc)
+                 + ''.join(P(f'M{x - 14},{cy + y + 4} q4,-20 20,-14 q14,8 0,18', sw=5, stroke=hs) for x, y in top))
     else:  # estilo extra registrado por um projeto via flat2d._hair
         front = F._hair(k, hc, cy)
     return back, front
