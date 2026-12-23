@@ -60,8 +60,8 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 116 | E se Mbappé tivesse escolhido jogar no Barcelona? | Esporte | agendado 01/01/2027 (fila diária) |
 | ✅ | 117 | E se Pelé, Maradona, Messi e CR7 jogassem na mesma época? | Esporte | agendado 02/01/2027 (fila diária) |
 | ✅ | 118 | E se o Brasil fosse o país mais rico do mundo? | Dinheiro | agendado 03/01/2027 (fila diária) |
-| ⬜ | 119 | E se a capital do Brasil ainda fosse o Rio de Janeiro? | História | ideia |
-| ⬜ | 120 | E se o Brasil nunca tivesse sido colonizado por Portugal? | História | ideia |
+| ✅ | 119 | E se a capital do Brasil ainda fosse o Rio de Janeiro? | História | agendado 04/01/2027 (fila diária) |
+| ✅ | 120 | E se o Brasil nunca tivesse sido colonizado por Portugal? | História | agendado 05/01/2027 (fila diária) |
 | ⬜ | 121 | E se o Brasil tivesse o dobro do seu território? | Realidade alternativa | ideia |
 | ⬜ | 122 | E se a Amazônia fosse transformada na maior cidade sustentável do mundo? | Natureza | ideia |
 | ⬜ | 123 | E se todas as cidades brasileiras tivessem infraestrutura de primeiro mundo? | Sociedade | ideia |
