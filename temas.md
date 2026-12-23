@@ -69,7 +69,7 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 125 | E se o Brasil tivesse inventado a internet? | Tecnologia | agendado 10/01/2027 (fila diária) |
 | ✅ | 126 | E se o maior youtuber do mundo fosse brasileiro? (personagem inventado) | Celebridades | agendado 11/01/2027 (fila diária) |
 | ✅ | 127 | E se o maior astro do pop do mundo tivesse nascido no Brasil? (personagem inventado) | Celebridades | agendado 12/01/2027 (fila diária) |
-| ⬜ | 128 | E se Elon Musk fosse brasileiro? | Celebridades | ideia |
+| ✅ | 128 | E se o homem mais rico do mundo fosse brasileiro? (personagem inventado) | Celebridades | agendado 13/01/2027 (fila diária) · https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=8979024894885056033 |
 | ⬜ | 129 | E se todos os maiores jogadores da história fossem da mesma geração? | Esporte | ideia |
 | ⬜ | 130 | E se Silvio Santos ainda estivesse apresentando seu programa hoje? | Celebridades | ideia |
 | ⬜ | 131 | E se Mr. Bean fosse brasileiro? | Celebridades | ideia |
