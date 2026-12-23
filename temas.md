@@ -67,7 +67,7 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 123 | E se todas as cidades brasileiras tivessem infraestrutura de primeiro mundo? | Sociedade | agendado 08/01/2027 (fila diária) |
 | ✅ | 124 | E se pudéssemos voltar ao Brasil dos anos 1980? | Nostalgia | agendado 09/01/2027 (fila diária) |
 | ✅ | 125 | E se o Brasil tivesse inventado a internet? | Tecnologia | agendado 10/01/2027 (fila diária) |
-| ⬜ | 126 | E se MrBeast fosse brasileiro? | Celebridades | ideia |
+| ✅ | 126 | E se o maior youtuber do mundo fosse brasileiro? (personagem inventado) | Celebridades | agendado 11/01/2027 (fila diária) |
 | ⬜ | 127 | E se Michael Jackson tivesse nascido no Brasil? | Celebridades | ideia |
 | ⬜ | 128 | E se Elon Musk fosse brasileiro? | Celebridades | ideia |
 | ⬜ | 129 | E se todos os maiores jogadores da história fossem da mesma geração? | Esporte | ideia |
