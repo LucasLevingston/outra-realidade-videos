@@ -54,12 +54,12 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 110 | E se CR7 e Messi tivessem jogado juntos no Vasco? | Esporte | agendado 26/12/2026 (fila diária) |
 | ✅ | 111 | E se o Brasil não fosse conhecido como o país do futebol? | Esporte | agendado 27/12/2026 (fila diária) |
 | ✅ | 112 | E se Neymar tivesse jogado no Real Madrid? | Esporte | agendado 28/12/2026 (fila diária) |
-| ⬜ | 113 | E se Ronaldinho, Ronaldo Fenômeno e Kaká tivessem jogado juntos no auge? | Esporte | ideia |
-| ⬜ | 114 | E se Messi e CR7 fossem brasileiros? | Esporte | ideia |
-| ⬜ | 115 | E se Neymar nunca tivesse saído do Barcelona? | Esporte | ideia |
-| ⬜ | 116 | E se Mbappé tivesse escolhido jogar no Barcelona? | Esporte | ideia |
-| ⬜ | 117 | E se Pelé, Maradona, Messi e CR7 jogassem na mesma época? | Esporte | ideia |
-| ⬜ | 118 | E se o Brasil fosse o país mais rico do mundo? | Dinheiro | ideia |
+| ✅ | 113 | E se Ronaldinho, Ronaldo Fenômeno e Kaká tivessem jogado juntos no auge? | Esporte | agendado 29/12/2026 (fila diária) |
+| ✅ | 114 | E se Messi e CR7 fossem brasileiros? | Esporte | agendado 30/12/2026 (fila diária) |
+| ✅ | 115 | E se Neymar nunca tivesse saído do Barcelona? | Esporte | agendado 31/12/2026 (fila diária) |
+| ✅ | 116 | E se Mbappé tivesse escolhido jogar no Barcelona? | Esporte | agendado 01/01/2027 (fila diária) |
+| ✅ | 117 | E se Pelé, Maradona, Messi e CR7 jogassem na mesma época? | Esporte | agendado 02/01/2027 (fila diária) |
+| ✅ | 118 | E se o Brasil fosse o país mais rico do mundo? | Dinheiro | agendado 03/01/2027 (fila diária) |
 | ⬜ | 119 | E se a capital do Brasil ainda fosse o Rio de Janeiro? | História | ideia |
 | ⬜ | 120 | E se o Brasil nunca tivesse sido colonizado por Portugal? | História | ideia |
 | ⬜ | 121 | E se o Brasil tivesse o dobro do seu território? | Realidade alternativa | ideia |

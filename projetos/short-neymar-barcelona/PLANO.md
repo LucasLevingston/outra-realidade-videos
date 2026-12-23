@@ -1,36 +1,34 @@
-# PLANO: E se Neymar nunca tivesse saído do Barcelona? (#115)
+# PLANO: E se Neymar nunca tivesse saído do Barcelona?
 
-Caricatura do Neymar (jovem, adulto e estátua), camisa listrada sem escudo; narrativa com o padeiro **Seu Jordi**. Trilha: sport → day → sport → epic → sport. 150 palavras, ~55 s (estimativa a 2,6 palavras/s).
+Só jogadores reais citados no roteiro, em caricatura, sem escudo nem marca. Kit `engine/py/futkit.py`. Trilha: sport → day → epic → day → sport.
 
-Tempos provisórios (ver `audio/PROVISORIO`): com a voz real, trocar `audio/short.wav` e `audio/words.json` (chave `short`), apagar `PROVISORIO` e rodar `flat_scenes.py all`; cenas, legenda e efeitos se realinham pelo roteiro.
+Tempos provisórios (ver `audio/PROVISORIO`): com a voz real, trocar `audio/short.wav` e `audio/words.json`, apagar `PROVISORIO` e rodar `flat_scenes.py all`.
 
 ## Blocos
-1. **GANCHO:** a pergunta com Neymar de listrado.
-2. **ACONTECIMENTOS:** rasga a proposta em 2017 → pão moicano, 3 mil → 5 Champions → crianças de faixa → avenida no pandeiro → gol de letra aos 34 e estátua.
-3. **PERGUNTA FINAL (?):** Seu Jordi: ficando, ele seria o melhor?
+1. **GANCHO:** a pergunta com Neymar no Barça.
+2. **ACONTECIMENTOS:** não ao Paris e gols em Roma → Liverpool e Champions 2019 → Bayern 4 a 3 → a camisa 10 → 300 gols.
+3. **PERGUNTA FINAL (?):** ficando, ele ganhava a Bola de Ouro?
 
 ## Cenas
-| Âncora (roteiro) | Cenário | Personagens e elementos | Som |
+| Âncora | Cena | Jogadores e elementos | Som |
 |---|---|---|---|
-| E se | sunburst | Neymar, bola, confete | riser, cheer |
-| em dois mil | sala de reunião com fotógrafos | proposta rasgada, 40 ANOS | cash, camera, stamp |
-| Seu Jordi | rua de Barcelona com padaria | pão moicano | bird, sparkle, boing |
-| e vende | mesma rua | pilha de pães, 3 MIL | pop, coin, cash |
-| com ele | estádio | 5 troféus | cheer, ting |
-| e as crianças | quarto à noite | 3 crianças de faixa e pijama | baby, pop, cough |
-| a festa | avenida ao pôr do sol | multidão e pandeiros | crowd, drumroll, horn |
-| e até | mesma avenida | guarda apitando | whistle, horn |
-| aos trinta e quatro | estádio | carretilha no zagueiro | kick, boing, swish |
-| chuta de letra | corte seco, silêncio antes | gol de letra | kick, thud, cheer |
-| e a cidade | praça | estátua subindo, 20 METROS | riser, bell |
-| e você | sunburst | Seu Jordi, balão e cards | notif, click |
+| E se | raios | Neymar, confete | apito, torcida |
+| Em 2017 | estádio | carimbo PARIS? NÃO! | erro, carimbo |
+| segue no trio | estádio | Messi, Neymar, Suárez | passes, palmas |
+| em Roma | estádio | 2 gols, SEM VIRADA | chutes, buzina |
+| Em 2019 | estádio | Salah, Van Dijk; falta no ângulo | rufo, apito, impacto |
+| o Barça bate | estádio | placar 3×0, taça | sino, câmera |
+| No ano seguinte | estádio | Neuer; 8×2 NUNCA; De Jong, Ansu Fati; 4×3 | erro, gols, palmas |
+| Quando Messi | estádio | despedida e camisa 10 | palmas, sino |
+| joga com Pedri | estádio | Pedri, Lewandowski, Yamal; taça; 300+ | chutes, moedas |
+| E você | raios | balão e 2 opções | clique, torcida |
 
 ## Título
 E se Neymar nunca tivesse saído do Barcelona? 🔵🔴
 
 ## Descrição
-Ele rasga a proposta, e a cidade nunca mais é a mesma.
-Tem pão em formato de moicano, cinco Champions seguidas e até guarda apitando no samba.
-Comenta aí: ele teria sido o melhor do mundo? 👇
+Ele diz não ao Paris, segue com Messi e Suárez e herda a camisa dez.
+Tem Roma, Anfield, Bayern, Pedri, Lewandowski e Lamine Yamal nessa história.
+Ficando no Barça, ele teria ganhado a Bola de Ouro? Comenta aí 👇
 
-#OutraRealidade #ESe #Neymar #Barcelona #Champions #Futebol #Animacao #Shorts
+#OutraRealidade #ESe #Neymar #Barcelona #Messi #Champions #LamineYamal #Futebol #Shorts

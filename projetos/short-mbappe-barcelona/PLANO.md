@@ -1,38 +1,33 @@
-# PLANO: E se Mbappé tivesse escolhido o Barcelona? (#116)
+# PLANO: E se Mbappé tivesse escolhido o Barcelona?
 
-Caricatura do Mbappé (`elenco.jogador("mbappe", ...)`), camisa listrada sem escudo; narrativa com a florista **Dona Montse**. Trilha: sport → day → sport → epic → sport. 141 palavras, ~53 s (estimativa). Voz: a clonada do usuário (`engine/py/voz_braba.py`), sem linha de crédito.
+Só jogadores reais citados no roteiro, em caricatura, sem escudo nem marca. Kit `engine/py/futkit.py`. Trilha: sport → day → epic → sport → epic → sport.
 
-Tempos provisórios (ver `audio/PROVISORIO`): com a voz real, trocar `audio/short.wav` e `audio/words.json` (chave `short`), apagar `PROVISORIO` e rodar `flat_scenes.py all`; cenas, legenda e efeitos se realinham pelo roteiro.
+Tempos provisórios (ver `audio/PROVISORIO`): com a voz real, trocar `audio/short.wav` e `audio/words.json`, apagar `PROVISORIO` e rodar `flat_scenes.py all`.
 
 ## Blocos
-1. **GANCHO:** primeiro parágrafo (a pergunta "E se…").
-2. **ACONTECIMENTOS:** parágrafos do meio, em escalada, sem reviravolta.
-3. **PERGUNTA FINAL (?):** último parágrafo, fala do personagem.
+1. **GANCHO:** a pergunta com Mbappé no Barça.
+2. **ACONTECIMENTOS:** vaga de Neymar e estreia → final de 2018 contra o Real → 5 a 4 no Bayern → dono do time, clássico e Bola de Ouro.
+3. **PERGUNTA FINAL (?):** ele já seria o melhor do mundo?
 
 ## Cenas
-| Âncora (roteiro) | Cenário | Personagens e elementos | Som |
+| Âncora | Cena | Jogadores e elementos | Som |
 |---|---|---|---|
-| E se | sunburst | Mbappé, bola, tartaruga, confete | riser, whistle, applause |
-| Em dois mil | aeroporto | chegada com mala, multidão, contador 30 MIL | crowd, camera, horn |
-| Dona Montse | praça com floricultura | buquê tartaruga | bird, dog, boing |
-| e fatura | mesma praça | 8 buquês, 2.000 EUROS | coin, cash, pop |
-| Em campo | estádio | arrancada e radar 38 KM/H | swish, tick, camera |
-| e o time | estádio | 4 troféus | drumroll, cheer, ting |
-| A cada gol | rua ao pôr do sol | motorista e criança de braços cruzados | kick, horn, applause |
-| ao juiz | tribunal (corte seco) | juiz de peruca | stamp, slam |
-| Numa final | estádio | dribla 5 marcadores | whistle, swish, crowd |
-| marca no último | silêncio + corte | gol, 90:00 | kick, cheer |
-| e o museu | museu | ala Mbappé | chime, sparkle |
-| E você | sunburst | Dona Montse, balão e cards | notif, click |
-
-Lista completa de efeitos: `EFEITOS` no fim de `flat_scenes.py` (mais os automáticos de cena, rótulo e tremor).
+| E se | raios | Mbappé, confete | apito, torcida |
+| Em 2017 | estádio | 18 anos; vaga de Neymar | sino, swish |
+| forma ataque | estádio | Messi, Suárez; 2 gols na estreia | passes, buzina |
+| Na final | estádio | Cristiano; drible em Sergio Ramos; 3×1 e taça | rufo, chutes, câmera |
+| Em 2020 | estádio | Neuer, Lewandowski; 8×2 NUNCA; 5×4; hat-trick | erro, gols, palmas |
+| Quando Messi | estádio | despedida; Pedri, Gavi, Yamal | palmas, toques |
+| faz quatro gols | estádio | Vinícius Júnior, Benzema | chutes, torcida |
+| primeira Bola de Ouro | estádio | troféu de bola dourada, confete | rufo, palmas |
+| E você | raios | balão e 2 opções | clique, torcida |
 
 ## Título
-E se Mbappé tivesse escolhido o Barcelona? 🐢🔵🔴
+E se Mbappé tivesse escolhido o Barcelona? 🔵🔴
 
 ## Descrição
-Trinta mil no aeroporto, buquê em forma de tartaruga e até o juiz cruzando os braços no tribunal.
-Dona Montse viu tudo da banca de flores.
-Comenta aí: no Barça ele já seria o melhor do mundo? 👇
+Aos 18 anos ele chega pra vaga de Neymar e joga com Messi e Suárez.
+Depois vêm Sergio Ramos, o Bayern, um clássico de quatro gols e a primeira Bola de Ouro.
+No Barça ele já seria o melhor do mundo? Comenta aí 👇
 
-#OutraRealidade #ESe #Mbappe #Barcelona #RealMadrid #Champions #Futebol #Animacao #Shorts
+#OutraRealidade #ESe #Mbappe #Barcelona #Messi #Champions #BolaDeOuro #Futebol #Shorts
