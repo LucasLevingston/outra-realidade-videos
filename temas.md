@@ -62,7 +62,7 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 118 | E se o Brasil fosse o país mais rico do mundo? | Dinheiro | agendado 03/01/2027 (fila diária) |
 | ✅ | 119 | E se a capital do Brasil ainda fosse o Rio de Janeiro? | História | agendado 04/01/2027 (fila diária) |
 | ✅ | 120 | E se o Brasil nunca tivesse sido colonizado por Portugal? | História | agendado 05/01/2027 (fila diária) |
-| ⬜ | 121 | E se o Brasil tivesse o dobro do seu território? | Realidade alternativa | ideia |
+| ✅ | 121 | E se o Brasil tivesse o dobro do seu território? | Realidade alternativa | agendado 06/01/2027 (fila diária) |
 | ⬜ | 122 | E se a Amazônia fosse transformada na maior cidade sustentável do mundo? | Natureza | ideia |
 | ⬜ | 123 | E se todas as cidades brasileiras tivessem infraestrutura de primeiro mundo? | Sociedade | ideia |
 | ⬜ | 124 | E se pudéssemos voltar ao Brasil dos anos 1980? | Nostalgia | ideia |
