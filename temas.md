@@ -65,7 +65,7 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 121 | E se o Brasil tivesse o dobro do seu território? | Realidade alternativa | agendado 06/01/2027 (fila diária) |
 | ✅ | 122 | E se a Amazônia fosse transformada na maior cidade sustentável do mundo? | Natureza | agendado 07/01/2027 (fila diária) |
 | ✅ | 123 | E se todas as cidades brasileiras tivessem infraestrutura de primeiro mundo? | Sociedade | agendado 08/01/2027 (fila diária) |
-| ⬜ | 124 | E se pudéssemos voltar ao Brasil dos anos 1980? | Nostalgia | ideia |
+| ✅ | 124 | E se pudéssemos voltar ao Brasil dos anos 1980? | Nostalgia | agendado 09/01/2027 (fila diária) |
 | ⬜ | 125 | E se o Brasil tivesse inventado a internet? | Tecnologia | ideia |
 | ⬜ | 126 | E se MrBeast fosse brasileiro? | Celebridades | ideia |
 | ⬜ | 127 | E se Michael Jackson tivesse nascido no Brasil? | Celebridades | ideia |
