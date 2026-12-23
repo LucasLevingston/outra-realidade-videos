@@ -68,7 +68,7 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 124 | E se pudéssemos voltar ao Brasil dos anos 1980? | Nostalgia | agendado 09/01/2027 (fila diária) |
 | ✅ | 125 | E se o Brasil tivesse inventado a internet? | Tecnologia | agendado 10/01/2027 (fila diária) |
 | ✅ | 126 | E se o maior youtuber do mundo fosse brasileiro? (personagem inventado) | Celebridades | agendado 11/01/2027 (fila diária) |
-| ⬜ | 127 | E se Michael Jackson tivesse nascido no Brasil? | Celebridades | ideia |
+| ✅ | 127 | E se o maior astro do pop do mundo tivesse nascido no Brasil? (personagem inventado) | Celebridades | agendado 12/01/2027 (fila diária) |
 | ⬜ | 128 | E se Elon Musk fosse brasileiro? | Celebridades | ideia |
 | ⬜ | 129 | E se todos os maiores jogadores da história fossem da mesma geração? | Esporte | ideia |
 | ⬜ | 130 | E se Silvio Santos ainda estivesse apresentando seu programa hoje? | Celebridades | ideia |
