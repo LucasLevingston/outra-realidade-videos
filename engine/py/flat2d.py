@@ -703,6 +703,23 @@ class Comp:
             rot('al', -amp[0], amp[0], OE, amp[2] if pose not in ('wave', 'point', 'knock') else .85); rot('ar', amp[1], -amp[1], OD, amp[2])
             rot('w', -1.1, 1.1, '0 0', 1.1 + .06 * h)
 
+    def rebola(s, cid, t0, t1, meio=0.27, forca=1.0, fase=0):
+        """rebolado: quadril vai de um lado pro outro com os pés plantados, tronco e cabeça compensam, braços acompanham.
+        Tira o personagem do gesto automático (chamar ANTES de life)."""
+        import elenco
+        elenco.POSE.pop(cid, None)
+        if t1 - t0 < meio: return
+        k = forca; q = -1 if fase else 1; n = max(1, int((t1 - t0) / meio) - 1)
+        def vai(parte, a, b, atraso=0.0):
+            s.tween(f'#{cid}-{parte}', a, dict(b, duration=meio, repeat=n, yoyo=True, ease='sine.inOut'), t0 + atraso)
+        r = lambda ang, o: {'rotation': ang * k * q, 'svgOrigin': o}
+        vai('ll', r(-10, '-43 0'), r(10, '-43 0')); vai('lr', r(-10, '43 0'), r(10, '43 0'))
+        vai('tr', dict(r(8, '0 -206'), x=-36 * k * q), dict(r(-8, '0 -206'), x=36 * k * q))
+        vai('al', dict(r(-9, '-92 -392'), x=-18 * k * q), dict(r(13, '-92 -392'), x=18 * k * q), 0.05)
+        vai('ar', dict(r(-13, '92 -392'), x=-18 * k * q), dict(r(9, '92 -392'), x=18 * k * q), 0.05)
+        vai('h', {'x': 12 * k * q}, {'x': -12 * k * q}, 0.07)
+        s.tween(f'#{cid}-w', {'y': 0}, {'y': -16 * k, 'duration': meio / 2, 'repeat': 2 * n + 1, 'yoyo': True, 'ease': 'sine.inOut'}, t0)
+
     def tween(s, sel, frm, to, t):
         s.tl.append(f'tl.fromTo("{sel}",{json.dumps(frm)},{json.dumps(to)},{t:.3f});')
 

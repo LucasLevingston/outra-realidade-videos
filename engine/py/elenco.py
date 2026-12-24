@@ -695,7 +695,7 @@ def draw(c, cid, x, y, scale=1.0, pose='hang', face_='neutral', flip=False, prop
         if 'jacket' in props: acc += f'<rect x="-108" y="-330" width="216" height="26" fill="#f4f0e8"/>'
         if 'pajama' in props: acc += ''.join(C_(px, py, 11, '#fff', op=.85) for px, py in ((-60, -380), (10, -400), (70, -360), (-40, -300), (40, -280), (-70, -240), (60, -230)))
         p_e, p_d = legs(c, sk); tr_ = torso(c, cid, shirt, sk)
-        body = (E_(0, 8, 140 * w, 22, '#000', op=.17) + neck(c, sk, cy) + f'<g id="{cid}-ll">{contorno(p_e, 7)}{p_e}</g><g id="{cid}-lr">{contorno(p_d, 7)}{p_d}</g>' + contorno(tr_) + tr_ + acc
+        body = (E_(0, 8, 140 * w, 22, '#000', op=.17) + neck(c, sk, cy) + f'<g id="{cid}-ll">{contorno(p_e, 7)}{p_e}</g><g id="{cid}-lr">{contorno(p_d, 7)}{p_d}</g>' + f'<g id="{cid}-tr">' + contorno(tr_) + tr_ + acc + '</g>'
                 + f'<g id="{cid}-al">{a_l}</g><g id="{cid}-ar">{a_r}</g>')
     svg = f'<g id="{cid}-w"><g id="{cid}-b">{body}<g id="{cid}-h">{contorno(back + head + front)}<g id="{cid}-hb">{back}</g>{head}<g id="{cid}-f">{face(c, cid, face_, cy, sk)}</g>{front}{extras}</g></g></g>'
     if c.get('pedra'):

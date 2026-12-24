@@ -40,6 +40,7 @@ Registro de temas do canal. A skill `criação-de-videos` lê este arquivo para 
 | ✅ | 33 | E se você ouvisse os pensamentos do seu chefe? | Cotidiano/humor | agendado | 2026-12-08 18:00 | [Metricool](https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=1836913250937553169) |
 
 | ✅ | 103 | 4 coisas pra nunca fazer no Enem (roteiro do usuário, `projetos/short-enem`) | Cotidiano/humor | cancelado (a pedido, 2026-12-07) | — | — |
+| ✅ | 155 | E se você rebolasse toda vez que se estressasse? (tema do usuário, `projetos/short-rebola-estresse`) | Cotidiano/humor | agendado | 15/01/2027 | https://app.metricool.com/planner/calendar?blogId=8036081&openWithPostUuid=-4576267396013863485 |
 
 ## Fila prioritária — 1 por dia (pedido do usuário em 07/12/2026)
 
