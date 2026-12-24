@@ -46,15 +46,17 @@ def arcos(cid, t0, t1, meio=.27):
     """riscos de movimento dos dois lados do quadril, alternando com o rebolado"""
     for q, lado in ((-1, 'a'), (1, 'b')):
         C.tween(f'#{cid}-arc{lado}', {'opacity': 1 if q < 0 else 0}, {'opacity': 0 if q < 0 else 1, 'duration': meio, 'repeat': max(1, int((t1 - t0) / meio) - 1), 'yoyo': True, 'ease': 'sine.inOut'}, t0)
-def dancarino(cid, who, x, y, s, t0, t1, pose='hip', face='happy', ini=None, meio=.27, forca=1.0, fase=0, extra='', cabeca='', riscos=True, talk=()):
+def dancarino(cid, who, x, y, s, t0, t1, pose='costas', face='safado', ini=None, meio=.27, forca=1.0, fase=0, extra='', cabeca='', riscos=True, talk=()):
     """personagem que rebola de `ini` até o fim da cena"""
+    pose = 'costas'                       # todo mundo dança de costas, olhando por cima do ombro: só o bumbum mexe
+    if extra == gravata_cracha() or extra == avental: extra = ''   # enfeites da frente não aparecem de costas
     ch = char(cid, who, x, y, s, pose, face)
     if extra: ch = ch.replace(f'</g><g id="{cid}-al">', extra + f'</g><g id="{cid}-al">', 1)
     if cabeca: ch = ch.replace('</g></g></g></svg>', cabeca + '</g></g></g></svg>', 1)
     ini = t0 if ini is None else ini
     if riscos:
-        a = ''.join(path(f'M{q*(168+k*34)},{-300+k*14} q{q*34},62 0,{124-k*28}', col='#fff', sw=13) for q in (-1,) for k in range(2))
-        b = ''.join(path(f'M{q*(168+k*34)},{-300+k*14} q{q*34},62 0,{124-k*28}', col='#fff', sw=13) for q in (1,) for k in range(2))
+        a = ''.join(path(f'M{q*(168+k*34)},{-250+k*14} q{q*34},62 0,{124-k*28}', col='#fff', sw=13) for q in (-1,) for k in range(2))
+        b = ''.join(path(f'M{q*(168+k*34)},{-250+k*14} q{q*34},62 0,{124-k*28}', col='#fff', sw=13) for q in (1,) for k in range(2))
         ch = ch.replace('</svg>', f'<g id="{cid}-arca" style="opacity:0">{a}</g><g id="{cid}-arcb" style="opacity:0">{b}</g></svg>', 1)
     C.rebola(cid, ini, t1, meio, forca, fase)
     if riscos and t1 - ini > meio * 2: arcos(cid, ini, t1, meio)
@@ -178,7 +180,7 @@ def flash_cam(s=1.0): return S_(160, 160, s, path('M80,4 L96,60 L156,80 L96,98 L
 # ====================================================================== cenas
 def gancho(t0, t1, first=True):
     p = 'a' if first else 'z'
-    ch = valdir(p + 'v', 540, 1925, 1.12, t0, t1, face='surprise' if first else 'happy', forca=1.1)
+    ch = valdir(p + 'v', 520, 1870, 1.13, t0, t1, face='safado' if first else 'bico', forca=1.2)
     C.scene(t0, t1, F.bg_sunburst('#ff7ab8', '#8f4fc0'), [notas(p, t0, t1, ((70, 1150, 1.3), (880, 1100, 1.1), (100, 1520, .9), (890, 1500, 1.25))),
         pos(veia(1.25), 180, 960, p + 'v1'), pos(veia(.95), 800, 940, p + 'v2'), ondas(p, t0, t1, 540, 1880), ch], cam='push', amount=0.08, amb='room', whoosh=not first, dust=10)
     for i, v in enumerate((p + 'v1', p + 'v2')): vai('#' + v, {'scale': .8}, {'scale': 1.2}, t0, t1, .22 + .03 * i)
@@ -190,9 +192,9 @@ t1 = at('numa'); gancho(0, t1); C.sfx(at('rebolasse'), 'boing', .8); tranco(at('
 
 # 2 escritório: a impressora engole o relatório
 t0, t1 = t1, at('no trânsito'); ge, gr = at('engoliu'), at('a cintura')
-normal = parado('e1', 'valdir', 750, 1915, 1.02, t0, gr, 'hang', 'worried', extra=gravata_cracha())
-raiva = parado('e2', 'valdir', 750, 1915, 1.02, t0, gr, 'temple', 'surprise', extra=gravata_cracha())
-danca = valdir('e3', 750, 1915, 1.02, gr, t1, forca=1.15, face='surprise')
+normal = parado('e1', 'valdir', 750, 1915, 1.02, t0, gr, 'hang', 'panico', extra=gravata_cracha())
+raiva = parado('e2', 'valdir', 750, 1915, 1.02, t0, gr, 'temple', 'furia', extra=gravata_cracha())
+danca = valdir('e3', 750, 1915, 1.02, gr, t1, forca=1.15, face='bico')
 grito = at('em vez')
 C.scene(t0, t1, bg_escritorio(), [pos(impressora('im'), 110, 1290), pos(normal, 0, 0, 'e1w'), pos(raiva, 0, 0, 'e2w'), ondas('eo', gr, t1, 750, 1885, 300, 75), pos(danca, 0, 0, 'e3w'),
     pos(veia(1.2), 800, 1010, 'ev'), notas('es', gr, t1, ((480, 1080, 1.0), (940, 1080, 1.15), (590, 1560, .85)))], cam='push', amount=0.08, amb='room', dust=10)
@@ -209,9 +211,9 @@ K.titulo('A CINTURA REBOLOU!', gr, t1, 310, 100, rot=4, sound='cheer')
 
 # 3 trânsito
 t0, t1 = t1, at('na reunião'); lado = at('e o motorista')
-mot = dancarino('t2', 'beto', 330, 1420, .66, t0, t1, ini=at('acompanhava'), fase=0, riscos=False, face='happy')
+mot = dancarino('t2', 'beto', 330, 1350, .68, t0, t1, ini=at('acompanhava'), fase=0, riscos=False, face='bico')
 mot0 = mot
-v = valdir('t1', 610, 1790, .92, t0, t1, forca=1.15)
+v = valdir('t1', 610, 1690, .96, t0, t1, forca=1.15)
 C.scene(t0, t1, bg_transito(), [pos(mot0 + pos(carro('#4a9be8', .72), 85, 1270, 'tc2'), 0, 0, 'tg2'), pos(v + pos(carro('#e8483a', 1.02), 250, 1590, 'tc1'), 0, 0, 'tg1'),
     notas('tn', t0, t1, ((170, 1520, .9), (900, 1250, 1.1), (90, 1180, .8)))], cam='panL', amount=0.06, amb='street', dust=8, dust_col='#ffd9a0')
 C.tween('#tg1', {'x': 1000}, {'x': 0, 'duration': .6, 'ease': 'back.out(1.1)'}, t0); C.tween('#tg2', {'x': -700}, {'x': 0, 'duration': .7, 'ease': 'power3.out'}, t0 + .1)
@@ -224,11 +226,11 @@ K.titulo('MESMO RITMO!', at('mesmo ritmo'), t1, 330, 120, rot=4, sound='ting')
 
 # 4 reunião
 t0, t1 = t1, at('no banco'); tres = at('em três'); sala = at('a sala'); dc = at('com a dona')
-antes_ = [parado('r1', 'rafa', 180, 1700, .72, t0, sala, 'hang', 'worried'), parado('r2', 'prof', 900, 1700, .72, t0, sala, 'hang', 'worried'), parado('r3', 'caixa', 390, 1650, .66, t0, sala, 'hang', 'surprise')]
-chefe = parado('r0', 'chefe', 610, 1680, .8, t0, sala, 'point', 'neutral', talk=[(at('que o prazo'), at('ontem') + .5)])
-depois = [dancarino('d1', 'rafa', 180, 1700, .72, sala, t1, pose='up', fase=1), dancarino('d2', 'prof', 900, 1700, .72, sala, t1, pose='cheer'), dancarino('d3', 'caixa', 390, 1650, .66, sala, t1, pose='hip', fase=1),
-          dancarino('d0', 'chefe', 640, 1680, .8, sala, t1, pose='up', face='surprise')]
-cida = dancarino('d4', 'cida', 540, 2000, .95, dc, t1, pose='wave', face='laugh', forca=1.25, extra=avental)
+antes_ = [parado('r1', 'rafa', 180, 1700, .72, t0, sala, 'hang', 'panico'), parado('r2', 'prof', 900, 1700, .72, t0, sala, 'hang', 'panico'), parado('r3', 'caixa', 390, 1650, .66, t0, sala, 'hang', 'surprise')]
+chefe = parado('r0', 'chefe', 610, 1680, .8, t0, sala, 'point', 'furia', talk=[(at('que o prazo'), at('ontem') + .5)])
+depois = [dancarino('d1', 'rafa', 180, 1575, .72, sala, t1, fase=1, face='extase'), dancarino('d2', 'prof', 900, 1575, .72, sala, t1, face='bico'), dancarino('d3', 'caixa', 390, 1540, .66, sala, t1, fase=1),
+          dancarino('d0', 'chefe', 640, 1560, .8, sala, t1, face='extase')]
+cida = dancarino('d4', 'cida', 540, 1925, .98, dc, t1, face='safado', forca=1.25, extra=avental)
 C.scene(t0, t1, bg_reuniao(), [K.confete('rf', dc, t1, 20), pos(''.join(antes_) + chefe, 0, 0, 'ra'), pos(''.join(depois), 0, 0, 'rd'), pos(mesa_reuniao(), -20, 1500), pos(cida, 0, 0, 'rc'),
     notas('rn', sala, t1, ((40, 1090, 1.0), (940, 1100, 1.1), (500, 1050, .8)))], cam='push', amount=0.08, amb='room', dust=8)
 liga('#ra', t0, t0, sala); liga('#rd', t0, sala); liga('#rc', t0, dc)
@@ -246,7 +248,7 @@ t0, t1 = t1, at('na final'); bloco = at('virou'); ger = at('e o gerente'); caiu 
 fila_specs = [('p1', 100, 1430, .5), ('tia', 260, 1500, .56), ('irmao', 420, 1570, .6), ('p2', 590, 1660, .66), ('sonia', 770, 1760, .72), ('valdir', 930, 1900, .8)]
 fila = []
 for k, (who, x, y, s) in enumerate(fila_specs):
-    fila.append(dancarino(f'f{k}', who, x, y, s, t0, ger, pose=('hip', 'up', 'cheer', 'hip', 'wave', 'up')[k], fase=k % 2, riscos=k > 3, extra=gravata_cracha() if who == 'valdir' else ''))
+    fila.append(dancarino(f'f{k}', who, x, y, s, t0, ger, face=('bico', 'safado', 'extase', 'safado', 'bico', 'safado')[k], fase=k % 2, riscos=k > 3, extra=gravata_cracha() if who == 'valdir' else ''))
 pedestal = lambda x, y: pos(S_(60, 200, 1.0, path('M30,20 V180', sw=20) + path('M30,20 V180', col='#ffd23f', sw=10) + ci(30, 16, 16, '#ffd23f') + el(30, 184, 28, 12, '#8a6a20')), x, y)
 C.scene(t0, ger, bg_banco(), [CN.figurantes('bfig', 1240, 8, 40, 5), K.confete('bf', bloco, ger, 26)] + fila + [pedestal(20, 1680), pedestal(330, 1760),
     notas('bn', bloco, ger, ((60, 1040, 1.1), (900, 1050, 1.2), (420, 1020, .8)))], cam='panR', amount=0.08, amb='room', dust=10)
@@ -254,7 +256,7 @@ vai('#bfig', {'x': -22}, {'x': 22}, t0, ger, .27)
 for k in range(3): liga(f'#bnn{k}', t0, bloco)
 K.pill('FILA DO BANCO', '40 PESSOAS', t0 + .05, bloco, 220, 110, sound='coin')
 K.titulo('BLOCO DE CARNAVAL!', bloco, ger, 250, 92, rot=-4, sound='drumroll')
-g = dancarino('gg', 'gerente', 480, 1500, .86, ger, t1, pose='up', face='laugh', forca=1.2)
+g = dancarino('gg', 'gerente', 480, 1500, .86, ger, t1, face='extase', forca=1.25)
 C.scene(ger, t1, bg_banco(), [CN.figurantes('bfig2', 1700, 7, 66, 9), pos(g, 0, 0, 'gw'), pos(balcao(), 100, 1470), CN.figurantes('bfig3', 1880, 6, 80, 13), pos(tela_fora(), 620, 1000, 'tfora'),
     notas('gn', ger, t1, ((60, 1150, 1.1), (80, 1450, .9)))], cam='push', amount=0.1, amb='stadium', dust=10, shake=[caiu + .9] if caiu + .9 < t1 - .3 else [], trans='cut')
 vai('#bfig2', {'x': -26, 'y': 0}, {'x': 26, 'y': -20}, ger, t1, .27); vai('#bfig3', {'x': 26}, {'x': -26}, ger, t1, .27)
@@ -268,8 +270,8 @@ K.titulo('O GERENTE SUBIU!', at('subiu'), t1, 270, 98, rot=4, sound='whistle')
 # 6 estádio
 t0, t1 = t1, at('hoje'); pen = at('com um'); junt = at('oitenta'); med = at('e o estádio')
 torc = []
-for k, (who, x, y, s) in enumerate((('caio', 130, 1620, .6), ('leo', 360, 1590, .56), ('p3', 720, 1590, .56), ('dez', 950, 1620, .6), ('rafa', 190, 1960, .74), ('valdir', 540, 1990, .84), ('tia', 900, 1960, .74))):
-    torc.append(dancarino(f's{k}', who, x, y, s, t0, t1, ini=junt, pose=('up', 'cheer', 'up', 'cheer', 'up', 'hip', 'cheer')[k], fase=0, forca=1.1, riscos=k == 5, face='happy' if k != 5 else 'surprise', extra=gravata_cracha() if who == 'valdir' else ''))
+for k, (who, x, y, s) in enumerate((('caio', 130, 1620, .6), ('leo', 360, 1590, .56), ('p3', 720, 1590, .56), ('dez', 950, 1620, .6), ('rafa', 190, 1870, .76), ('valdir', 540, 1905, .9), ('tia', 900, 1870, .76))):
+    torc.append(dancarino(f's{k}', who, x, y, s, t0, t1, ini=junt, fase=0, forca=1.1, riscos=k == 5, face=('bico', 'extase', 'safado', 'bico', 'extase', 'safado', 'bico')[k], extra=gravata_cracha() if who == 'valdir' else ''))
 C.scene(t0, t1, estadio_bg(), [FK.bandeiroes(('#2fbf71', '#ffd23f', '#e8483a', '#f4f0e8')), CN.figurantes('sfa', 1230, 11, 34, 21), CN.figurantes('sfb', 1350, 9, 44, 23), K.confete('sf', junt, t1, 26)] + torc + [
     pos(sismografo(), 180, 1010, 'sis')], cam='drama', amount=0.06, rot=2.4, amb='stadium', beams=FK.fachos(), dust=12, shake=[med + .5, med + 1.2] if med + 1.4 < t1 else [med])
 vai('#sfa', {'x': -18}, {'x': 18}, junt, t1, .27); vai('#sfb', {'x': 20}, {'x': -20}, junt, t1, .27)
@@ -286,14 +288,14 @@ K.titulo('TREMEU TUDO!', med, t1, 320, 130, '#ff8a7a', rot=5, sound='slam')
 # 7 hoje
 t0, t1 = t1, at('e você o'); rel = at('e o relatório')
 faixa = path('M-102,-404 L104,-238 L80,-206 L-112,-366Z', '#ffd23f', sw=7) + txt(0, -292, 34, 'CINTURA Nº 1').replace('<text ', '<text transform="rotate(38 0 -300)" ')
-vh = dancarino('h1', 'valdir', 540, 1950, 1.05, t0, rel, pose='wave', face='laugh', forca=1.25, extra=gravata_cracha() + faixa)
+vh = dancarino('h1', 'valdir', 540, 1870, 1.12, t0, rel, face='safado', forca=1.25, extra=faixa)
 C.scene(t0, rel, bg_casa_fama(), [K.confete('hf', t0, rel, 24), ondas('ho', t0, rel, 540, 1885, col='#ffd23f'), vh, pos(flash_cam(1.1), 90, 1120, 'fl1'), pos(flash_cam(.85), 860, 1060, 'fl2'), pos(flash_cam(.7), 880, 1520, 'fl3'), pos(flash_cam(.8), 60, 1500, 'fl4'),
     notas('hn', t0, rel, ((190, 1220, 1.0), (810, 1300, 1.0)))], cam='push', amount=0.1, amb='stadium', dust=12)
 for k in range(4):
     C.tween(f'#fl{k+1}', {'scale': 0, 'opacity': 0}, {'scale': 1.15, 'opacity': 1, 'duration': .14, 'yoyo': True, 'repeat': max(1, int((rel - t0) / .5)), 'repeatDelay': .36, 'ease': 'power2.out'}, t0 + .17 * k)
 C.sfx(t0 + .2, 'camera', .8); C.sfx(t0 + .9, 'camera', .6); C.sfx(at('famosa'), 'applause', .7)
 K.pill('HOJE O VALDIR TEM', 'CINTURA FAMOSA', t0 + .05, rel, 280, 92, sound='sparkle')
-vz = parado('h2', 'valdir', 860, 1920, .8, rel, t1, 'shrug', 'neutral', extra=gravata_cracha())
+vz = parado('h2', 'valdir', 860, 1920, .8, rel, t1, 'shrug', 'panico', extra=gravata_cracha())
 C.scene(rel, t1, bg_escritorio(), [pos(impressora('ik'), 90, 1090, 'ikw', 'transform:scale(1.4);transform-origin:0 0'), vz], cam='push', amount=0.12, amb='room', dust=8, trans='cut')
 C.tween('#ikfolha', {'y': 110}, {'y': 90, 'duration': .25, 'repeat': max(1, int((t1 - rel) / .25)), 'yoyo': True, 'ease': 'sine.inOut'}, rel)
 vai('#ikled', {'opacity': .2}, {'opacity': 1}, rel, t1, .2); vai('#ikcorpo', {'x': -3}, {'x': 3}, rel, t1, .1, 'none')
@@ -303,7 +305,7 @@ K.stamp('AINDA PRESO', at('dentro'), t1, 210, 340, '#e8483a', -7, 84)
 
 # 8 PERGUNTA FINAL
 t0, t1 = t1, K.total; pri = at('primeiro')
-q = valdir('q1', 540, 1945, 1.1, t0, t1, pose='point', face='happy', talk=[(t0 + .1, t1 - .5)], forca=.9)
+q = valdir('q1', 520, 1870, 1.13, t0, t1, face='safado', talk=[(t0 + .1, t1 - .5)], forca=.9)
 C.scene(t0, t1, F.bg_sunburst('#ffe36a', '#4a9be8'), [ondas('qo_', t0, t1, 540, 1885), q, notas('qn', t0, t1, ((80, 1200, 1.0), (890, 1180, 1.1)))], cam='push', amount=0.08, amb='room', dust=8)
 C.add('<div class="bubble" style="position:relative;left:0;translate:none;font-size:56px;width:860px"><div class="tag" style="background:#8f6cc9">VALDIR</div>E você, o que ia te fazer rebolar primeiro?<div class="tail"></div></div>', t0 + .1, t1, x=110, y=230, anim='up', sound='notif')
 for k, (rot_, x, y, quando) in enumerate((('BOLETO?', 60, 560, t0 + .5), ('TRÂNSITO?', 590, 590, t0 + 1.0), ('O CHEFE?', 340, 690, pri))):

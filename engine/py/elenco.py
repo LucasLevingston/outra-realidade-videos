@@ -309,10 +309,10 @@ def hair(c, cy):
 # ------------------------------------------------------------------ rosto
 def _brows(c, face, cy, hc):
     st = c.get('sobr', 'normal'); col = c.get('sobr_c') or dark(hc, .2 if st != 'angulada' else .05)
-    lift = {'surprise': -14, 'laugh': -6}.get(face, 0); tilt = {'worried': 12, 'angry': -14}.get(face, 0)
+    lift = {'surprise': -14, 'laugh': -6, 'panico': -20, 'extase': -12}.get(face, 0); tilt = {'worried': 12, 'angry': -14, 'furia': -20, 'panico': 18}.get(face, 0)
     out = ''
     for q in (-1, 1):
-        y = cy - 32 + lift
+        y = cy - 32 + lift + ((-22 if q > 0 else 6) if face == 'safado' else 0)
         xi, xo = q * 20, q * 88
         yi, yo = y - tilt, y + tilt * .3
         if st == 'reta':       d = f'M{xi},{yi - 5} Q{q * 52},{y - 14} {xo},{yo} L{q * 86},{yo + 9} Q{q * 52},{y + 3} {xi},{yi + 8}Z'
@@ -329,17 +329,19 @@ def _eyes(c, cid, face, cy, sk):
     out = ''
     for q in (-1, 1):
         x = q * 53
-        if face in ('laugh', 'sleepy'):
-            d = f'M{x - 25},{ey + 6} Q{x},{ey - 18} {x + 25},{ey + 6}' if face == 'laugh' else f'M{x - 24},{ey + 2} Q{x},{ey + 14} {x + 24},{ey + 2}'
+        if face in ('laugh', 'sleepy', 'extase') or (face == 'safado' and q < 0):
+            d = f'M{x - 25},{ey + 6} Q{x},{ey - 18} {x + 25},{ey + 6}' if face != 'sleepy' else f'M{x - 24},{ey + 2} Q{x},{ey + 14} {x + 24},{ey + 2}'
             out += P(d, sw=9)
-            if lash: out += P(f'M{x + q * 25},{ey + 5} l{q * 10},-6', sw=5)
+            if lash or face == 'safado': out += P(f'M{x + q * 25},{ey + 5} l{q * 10},-6', sw=5)
             continue
         rx, ry = (25, 17) if peq else (27, 20)
-        if face in ('surprise', 'creepy'): rx, ry = 29, 27
+        if face in ('surprise', 'creepy', 'panico'): rx, ry = 29, 27
         out += P(f'M{x - rx - 3},{ey - 4} Q{x},{ey - ry - 24} {x + rx + 3},{ey - 4} Q{x},{ey - ry + 2} {x - rx - 3},{ey - 4}Z', dark(sk, .22), op=.55)
         out += E_(x, ey, rx, ry, '#ffffff', 4) + P(f'M{x - rx + 3},{ey - 5} Q{x},{ey - ry - 3} {x + rx - 3},{ey - 5} Q{x},{ey - ry + 11} {x - rx + 3},{ey - 5}Z', '#8a90b8', op=.45)
-        r = 8 if face == 'creepy' else (14 if ry >= 20 else 13)
+        r = 8 if face in ('creepy', 'panico', 'furia') else (14 if ry >= 20 else 13)
         out += C_(x - q * 3, ey + 1, r, iris, 3, dark(iris, .4)) + ''.join(P(f'M{x - q * 3 + r * .5 * math.cos(a):.1f},{ey + 1 + r * .5 * math.sin(a):.1f} L{x - q * 3 + r * .86 * math.cos(a):.1f},{ey + 1 + r * .86 * math.sin(a):.1f}', sw=1.8, stroke=light(iris, .45), op=.8) for a in (.5, 1.1, 1.7, 2.3, 2.9, 3.6)) + C_(x - q * 3, ey + 1, r * .5, '#140c14') + C_(x - q * 3 + 5, ey - 5, 4.6, '#fff') + C_(x - q * 3 - 5, ey + 6, 2.2, '#fff')
+        if face in ('safado', 'bico'):  # pálpebra meio fechada (olhar de quem se acha)
+            out += P(f'M{x - rx - 2},{ey - 2} Q{x},{ey - ry - 9} {x + rx + 2},{ey - 2} L{x + rx + 1},{ey - 6} Q{x},{ey - 4} {x - rx - 1},{ey - 6}Z', dark(sk, .1), 6)
         # pálpebra de cima, linha d'água e (sorrindo) bochecha empurrando o olho
         out += P(f'M{x - rx - 2},{ey - 2} Q{x},{ey - ry - 9} {x + rx + 2},{ey - 2}', sw=8 if not lash else 10)
         out += P(f'M{x - rx + 4},{ey - ry - 10} Q{x},{ey - ry - 20} {x + rx - 4},{ey - ry - 10}', sw=4, stroke=dark(sk, .3), op=.7)
@@ -402,7 +404,15 @@ def _mouth(c, cid, face, cy, sk):
     lower = lambda w, y: P(f'M{-w},{y} Q0,{y + 12} {w},{y}', sw=6, stroke=lip)
     smile = P(f'M-36,{my - 4} Q0,{my + 20} 36,{my - 4}', sw=7) + lower(18, my + 16) + P(f'M-42,{my - 10} q4,6 9,8 M42,{my - 10} q-4,6 -9,8', sw=4)
     timida = P(f'M-34,{my - 2} Q-4,{my + 16} 34,{my - 7}', sw=7) + lower(16, my + 15) + P(f'M36,{my - 14} q5,6 1,14', sw=4)
+    biq = (P(f'M-4,{my - 12} C14,{my - 24} 34,{my - 8} 20,{my + 3} C36,{my + 14} 16,{my + 30} -4,{my + 18} C-20,{my + 14} -20,{my - 8} -4,{my - 12}Z', mix(lip, '#e8304a', .55), 6)
+           + P(f'M-8,{my + 3} Q6,{my + 6} 20,{my + 3}', sw=4) + P(f'M-6,{my - 6} q8,-5 14,0', sw=4, stroke='#fff', op=.8))
+    mordida = (P(f'M-40,{my - 2} Q4,{my + 30} 46,{my - 16} Q10,{my + 2} -40,{my - 2}Z', '#6e2233', 6) + P(f'M-18,{my + 3} Q8,{my + 8} 30,{my - 5} L24,{my + 7} Q6,{my + 16} -12,{my + 12}Z', '#fffdf6', 3)
+               + P(f'M-14,{my + 15} Q8,{my + 26} 30,{my + 6}', sw=10, stroke=mix(lip, '#e8304a', .4)) + P(f'M46,{my - 24} q8,8 2,18', sw=4))
+    dentes = (f'<rect x="-46" y="{my - 14}" width="92" height="38" rx="15" fill="#fffdf6" stroke="{OL}" stroke-width="7"/>' + P(f'M-44,{my + 5} H44 M-22,{my - 12} V{my + 22} M0,{my - 12} V{my + 22} M22,{my - 12} V{my + 22}', sw=3))
+    lingua = aberta(54, 46, my - 14) + P(f'M-20,{my + 20} Q-24,{my + 62} 4,{my + 60} Q30,{my + 58} 24,{my + 18} Q0,{my + 30} -20,{my + 20}Z', '#ea6f82', 6) + P(f'M2,{my + 28} v20', sw=4, stroke='#c4485e')
+    tremida = P(f'M-38,{my + 6} q10,-22 20,-4 q9,16 18,-2 q9,-18 19,0 q9,18 19,0 q-4,30 -38,28 q-32,0 -38,-22Z', '#6e2233', 6)
     closed = {
+        'bico': biq, 'safado': mordida, 'furia': dentes, 'extase': lingua, 'panico': tremida,
         'happy': aberta(50, 36, my - 10) if boca == 'sorrisao' else (timida if boca == 'timida' else aberta(40, 30, my - 8)),
         'laugh': aberta(56, 50, my - 14),
         'surprise': E_(0, my + 6, 23, 29, '#6e2233', 6) + E_(0, my + 22, 13, 8, '#ea6f82'),
@@ -634,6 +644,30 @@ def neck(c, sk, cy):
         out += P('M18,-436 q14,6 8,18 q-8,8 -14,0 M16,-430 l-8,10', sw=4, stroke='#2f5560')
     return out
 
+def costas(c, cid, shirt, sk):
+    """tronco de costas + bumbum em grupo próprio (só ele rebola). Devolve (tronco, bumbum)."""
+    w = c.get('larg', 1); vest = c.get('roupa') == 'vestido'; pants = c['pants']; baixo = shirt if vest else pants
+    sh, wa = 114 * w, 84 * w
+    corpo = f'M-34,-440 Q-{sh - 6:.0f},-436 -{sh:.0f},-386 L-{wa:.0f},-292 L-{wa - 4:.0f},-226 Q0,-212 {wa - 4:.0f},-226 L{wa:.0f},-292 L{sh:.0f},-386 Q{sh - 6:.0f},-436 34,-440 Z'
+    fold = dark(shirt, .3); t = P(corpo, shirt, 8)
+    t += P('M0,-430 Q6,-340 0,-228', sw=5, stroke=fold, op=.55) + P(f'M-{sh - 34:.0f},-392 q34,30 10,62 M{sh - 34:.0f},-392 q-34,30 -10,62', sw=5, stroke=fold, op=.6)
+    t += P(f'M-{wa - 14:.0f},-262 q30,14 58,4 M{wa - 14:.0f},-262 q-30,14 -58,4', sw=4, stroke=fold, op=.6) + P('M-42,-436 Q0,-420 42,-436', sw=11, stroke=light(shirt, .3))
+    if c.get('avental'):
+        a = c['avental']; t += P(f'M-44,-438 L{wa - 6:.0f},-268 M44,-438 L-{wa - 6:.0f},-268', sw=16, stroke=a) + P(f'M-{wa:.0f},-262 H{wa:.0f}', sw=18, stroke=a)
+        t += P('M0,-262 q-52,-40 -54,-2 q4,30 54,2 q52,-40 54,-2 q-4,30 -54,2 M-4,-258 l-18,50 M4,-258 l20,52', a, 6)
+    def banda(q, nome):
+        R = 94 * w
+        d = f'M0,-240 C{q * R * .55:.0f},-264 {q * R * 1.22:.0f},-236 {q * R * 1.24:.0f},-176 C{q * R * 1.26:.0f},-112 {q * R * .72:.0f},-92 {q * R * .34:.0f},-98 C{q * 12},-102 0,-120 0,-136Z'
+        o = P(d, OL, 20) + P(d, baixo, 8)
+        o += E_(q * R * .68, -192, R * .3, 27, '#fff', op=.2, rot=q * 24) + P(f'M{q * 12},-116 Q{q * R * .55:.0f},-88 {q * R * 1.12:.0f},-134', sw=15, stroke=dark(baixo, .45), op=.4)
+        if vest: o += ''.join(C_(q * x, y, 8, c.get('cor2', '#fff4a8')) + C_(q * x, y, 3.5, '#ff7a3a') for x, y in ((R * .42, -208), (R * .88, -172), (R * .46, -132), (R * .9, -124)))
+        else: o += P(f'M{q * R * .3:.0f},-206 L{q * R * .8:.0f},-200 L{q * R * .74:.0f},-156 L{q * R * .53:.0f},-144 L{q * R * .34:.0f},-160Z', sw=5, stroke=light(baixo, .3))
+        return f'<g id="{cid}-{nome}">{o}</g>'
+    b = banda(-1, 'bl') + banda(1, 'br') + P('M0,-236 Q-5,-180 0,-126', sw=7)
+    b += P(f'M-{wa - 2:.0f},-236 Q0,-222 {wa - 2:.0f},-236', sw=22, stroke=OL) + P(f'M-{wa - 4:.0f},-236 Q0,-222 {wa - 4:.0f},-236', sw=11, stroke=trim_(c, shirt) if vest else '#22213a')
+    return t, f'<g id="{cid}-bum">{b}</g>'
+def trim_(c, shirt): return c.get('trim') or light(shirt, .45)
+
 # ------------------------------------------------------------------ montagem
 def contorno(frag, mais=10):
     """silhueta escura por trás das formas principais: linha de fora grossa, linhas de dentro finas"""
@@ -647,7 +681,8 @@ POSE = {}   # pose de cada personagem desenhado, para o Comp.life animar braços
 def draw(c, cid, x, y, scale=1.0, pose='hang', face_='neutral', flip=False, props=(), headonly=False):
     sk = F.SKIN.get(c['skin'], c['skin']); cy = -588
     w = c.get('larg', 1); shirt = '#e8483a' if 'jacket' in props else c['shirt']
-    al, ar = F.ARMS[pose]
+    de_costas = pose == 'costas'
+    al, ar = F.ARMS['hip' if de_costas else pose]
     POSE[cid] = pose; ab = pose in ABERTAS
     a_l, a_r = arm(c, 'l', -92 * w, al, sk, shirt, ab and pose != 'point'), arm(c, 'r', 92 * w, ar, sk, shirt, ab)
     if 'phone' in props:
@@ -695,9 +730,12 @@ def draw(c, cid, x, y, scale=1.0, pose='hang', face_='neutral', flip=False, prop
         if 'jacket' in props: acc += f'<rect x="-108" y="-330" width="216" height="26" fill="#f4f0e8"/>'
         if 'pajama' in props: acc += ''.join(C_(px, py, 11, '#fff', op=.85) for px, py in ((-60, -380), (10, -400), (70, -360), (-40, -300), (40, -280), (-70, -240), (60, -230)))
         p_e, p_d = legs(c, sk); tr_ = torso(c, cid, shirt, sk)
-        body = (E_(0, 8, 140 * w, 22, '#000', op=.17) + neck(c, sk, cy) + f'<g id="{cid}-ll">{contorno(p_e, 7)}{p_e}</g><g id="{cid}-lr">{contorno(p_d, 7)}{p_d}</g>' + f'<g id="{cid}-tr">' + contorno(tr_) + tr_ + acc + '</g>'
+        if de_costas:
+            tc, bum = costas(c, cid, shirt, sk); p_e, p_d = legs(dict(c, roupa='vestido' if c.get('roupa') == 'vestido' else c.get('roupa', 'camiseta')), sk)
+        body = (E_(0, 8, 140 * w, 22, '#000', op=.17) + neck(c, sk, cy) + f'<g id="{cid}-ll">{contorno(p_e, 7)}{p_e}</g><g id="{cid}-lr">{contorno(p_d, 7)}{p_d}</g>' + f'<g id="{cid}-tr">' + ((contorno(tc) + tc + bum) if de_costas else (contorno(tr_) + tr_ + acc)) + '</g>'
                 + f'<g id="{cid}-al">{a_l}</g><g id="{cid}-ar">{a_r}</g>')
-    svg = f'<g id="{cid}-w"><g id="{cid}-b">{body}<g id="{cid}-h">{contorno(back + head + front)}<g id="{cid}-hb">{back}</g>{head}<g id="{cid}-f">{face(c, cid, face_, cy, sk)}</g>{front}{extras}</g></g></g>'
+    vira = ('<g transform="translate(34 4) rotate(12 0 -440)">', '</g>') if de_costas else ('', '')   # olhando por cima do ombro
+    svg = f'<g id="{cid}-w"><g id="{cid}-b">{body}{vira[0]}<g id="{cid}-h">{contorno(back + head + front)}<g id="{cid}-hb">{back}</g>{head}<g id="{cid}-f">{face(c, cid, face_, cy, sk)}</g>{front}{extras}</g>{vira[1]}</g></g>'
     if c.get('pedra'):
         def stone(m):
             h = m.group(0)

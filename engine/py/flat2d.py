@@ -707,12 +707,18 @@ class Comp:
         """rebolado: quadril vai de um lado pro outro com os pés plantados, tronco e cabeça compensam, braços acompanham.
         Tira o personagem do gesto automático (chamar ANTES de life)."""
         import elenco
-        elenco.POSE.pop(cid, None)
+        costas = elenco.POSE.pop(cid, None) == 'costas'
         if t1 - t0 < meio: return
         k = forca; q = -1 if fase else 1; n = max(1, int((t1 - t0) / meio) - 1)
         def vai(parte, a, b, atraso=0.0):
             s.tween(f'#{cid}-{parte}', a, dict(b, duration=meio, repeat=n, yoyo=True, ease='sine.inOut'), t0 + atraso)
         r = lambda ang, o: {'rotation': ang * k * q, 'svgOrigin': o}
+        if costas:  # só o bumbum: gingado largo, empinada no tempo e as bandas quicando alternadas
+            vai('bum', dict(r(-15, '0 -240'), x=-34 * k * q), dict(r(15, '0 -240'), x=34 * k * q))
+            m = max(1, int((t1 - t0) / (meio / 2)) - 1)
+            for parte, atraso, o in (('bl', 0.0, '-20 -240'), ('br', meio / 2, '20 -240')):
+                s.tween(f'#{cid}-{parte}', {'y': 4, 'scaleX': 1, 'scaleY': 1, 'svgOrigin': o}, {'y': -22 * k, 'scaleX': 1.07, 'scaleY': 1.13, 'svgOrigin': o, 'duration': meio / 2, 'repeat': m, 'yoyo': True, 'ease': 'power2.out'}, t0 + atraso)
+            return
         vai('ll', r(-10, '-43 0'), r(10, '-43 0')); vai('lr', r(-10, '43 0'), r(10, '43 0'))
         vai('tr', dict(r(8, '0 -206'), x=-36 * k * q), dict(r(-8, '0 -206'), x=36 * k * q))
         vai('al', dict(r(-9, '-92 -392'), x=-18 * k * q), dict(r(13, '-92 -392'), x=18 * k * q), 0.05)

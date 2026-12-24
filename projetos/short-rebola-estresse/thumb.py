@@ -17,7 +17,7 @@ def boneco(cid, who, x, y, sc, pose, face, extra='', rot=0):
 def riscos(cx, cy):
     return ''.join(f'<svg style="position:absolute;left:{cx + q * (230 + 48 * k) - 60}px;top:{cy - 90}px" width="120" height="180" viewBox="-60 -90 120 180"><path d="M0,-{70 - 16 * k} q{q * 44},{70 - 16 * k} 0,{140 - 32 * k}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/></svg>' for q in (-1, 1) for k in range(2))
 FUNDO = F.bg_sunburst('#27c4c9', '#0f5c78')
-FRENTE = (at(S['impressora']('tp'), 20, 1270, -7) + riscos(630, 1500) + boneco('tv', 'valdir', 640, 1760, 1.12, 'hip', 'surprise', S['gravata_cracha'](), 6)
+FRENTE = (at(S['impressora']('tp'), 20, 1270, -7) + riscos(630, 1500) + boneco('tv', 'valdir', 640, 1760, 1.12, 'costas', 'safado', '', 5)
           + at(S['nota_svg']('#ffd23f') if 'nota_svg' in S and S['nota_svg'].__code__.co_argcount == 1 else '', 150, 1010, -12)
           + at(S['veia'](1.5), 880, 990, 8))
 font = Path(PROJ, '..', '..', 'engine', 'fonts', 'Poppins-Bold.ttf').resolve().as_uri()
