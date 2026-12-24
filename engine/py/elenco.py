@@ -7,7 +7,7 @@ meia, larg (largura do corpo), alt (altura), rugas, sardas, cilios, bone (cor), 
 
 Caricaturas prontas: jogador('messi'|'neymar'|'cr7', 'crianca'|'jovem'|'adulto', shirt=..., pants=...). Sem escudo, logo ou marca.
 """
-import re
+import re, math
 import flat2d as F
 
 OL = F.OL
@@ -64,7 +64,7 @@ def jogador(nome, idade='adulto', **over):
         ('kaka', 'adulto'): dict(hair='kaka', boca='sorrisao'),
         ('messi', 'crianca'): dict(sobr='normal', hair='messi_crianca', rosto='crianca', nariz='botao', larg=0.82, alt=0.95, boca='timida', hc='#7a4a28', hs='#b47a44'),
         ('messi', 'jovem'): dict(hair='messi_jovem', rosto='messi_jovem', larg=0.9, boca='timida'),
-        ('messi', 'adulto'): dict(hair='messi', barba='cheia', bc='#8d4f2c', bs='#c07a40', tattoo=('d',), boca='timida'),
+        ('messi', 'adulto'): dict(capitao=True, hair='messi', barba='cheia', bc='#8d4f2c', bs='#c07a40', tattoo=('d',), boca='timida'),
         ('neymar', 'crianca'): dict(sobr='normal', hair='ney_crianca', rosto='crianca', nariz='botao', larg=0.78, alt=0.95, boca='sorrisao', brinco='brilhante'),
         ('neymar', 'jovem'): dict(hair='ney_moicano', boca='sorrisao', brinco='brilhante', hs='#f2d060'),
         ('neymar', 'adulto'): dict(hair='ney_adulto', barba='cavanhaque', bc='#2a1c14', boca='sorrisao', brinco='brilhante', faixa='#f7f5ee', tattoo=('e', 'd', 'pescoco'), hs='#d8ac55'),
@@ -74,7 +74,7 @@ def jogador(nome, idade='adulto', **over):
         ('mbappe', 'jovem'): dict(hair='mbappe', boca='sorrisao'),
         ('mbappe', 'adulto'): dict(hair='mbappe', boca='sorrisao', barba='rala'),
         ('pele', 'adulto'): dict(hair='pele', boca='sorrisao'),
-        ('maradona', 'adulto'): dict(hair='maradona'),
+        ('maradona', 'adulto'): dict(capitao=True, hair='maradona'),
     }[(nome, idade)]
     c = dict(roupa='uni', shirt='#f4f0e8', pants='#2a2a3a', quem=nome)
     c.update(base); c.update(idades); c.update(over)
@@ -116,6 +116,11 @@ _X = {
     'marcelo': ('#b47a50', '#1c120c', 'bigcurly', 'redondo', 'largo', 'normal', 'sorrisao', 1.0, .95, dict(barba='rala', hs='#7a5030')),
     'coutinho': ('#6a3e28', '#120c0a', 'short', 'redondo', 'largo', 'normal', 'sorrisao', .98, .94, {}),
     'careca': ('#c89068', '#1a120e', 'curly', 'oval', 'normal', 'grossa', 'sorrisao', 1.0, 1.01, dict(bigode=True, bc='#1a120e')),
+    'garrincha': ('#a06a46', '#17100c', 'topete', 'oval', 'largo', 'normal', 'sorrisao', .98, .95, {}),
+    'zico': ('#e2b088', '#5a3a20', 'curly', 'fino', 'reto', 'grossa', 'sorrisao', .92, .97, {}),
+    'cruyff': ('#f2c8aa', '#8a6236', 'liso_longo', 'fino', 'reto', 'reta', 'timida', .9, 1.01, dict(iris='#4a7a9a', capitao=True)),
+    'yashin': ('#f0c4a0', '#2a1c14', 'short', 'quadrado', 'reto', 'grossa', 'normal', 1.12, 1.08, dict(iris='#5a6a7a', bone='#3a3648')),
+    'zagueiro': ('#f0c4a0', '#b0622e', 'short', 'cheio', 'botao', 'grossa', 'normal', 1.2, 1.08, dict(bigode=True, bc='#b0622e', sardas=True)),  # marcador fictício
 }
 EXTRAS = {}
 for _n, (_pele, _hc, _hair, _rosto, _nariz, _sobr, _boca, _larg, _alt, _ex) in _X.items():
@@ -145,7 +150,15 @@ def head_path(rosto):
 # ------------------------------------------------------------------ cabelo
 def _locks(cy, col, ds, sw=7, op=1.0):
     return ''.join(P(Y(d, cy), sw=sw, stroke=col, op=op) for d in ds)
-def _cap(cy, d, hc, sw=7): return P(Y(d, cy), hc, sw)
+_uid = [0]
+def uid(p='u'): _uid[0] += 1; return f'{p}{_uid[0]}'
+def _cap(cy, d, hc, sw=7):
+    """massa de cabelo com volume: sombra embaixo, faixa de brilho e fios finos recortados no próprio formato"""
+    dd = Y(d, cy); i = uid('cap'); esc_, cla = dark(hc, .5), light(hc, .2)
+    fios = ''.join(P(f'M{x},{cy - 176 + abs(x) * .28:.0f} q{x * .16 + (n % 3 - 1) * 7:.0f},34 {x * .2 + (n % 2) * 9 - 4:.0f},{58 + (n * 13) % 34}', sw=(3, 2.2, 4)[n % 3], stroke=(cla, esc_, cla)[n % 3], op=(.5, .75, .32)[n % 3])
+                   for n, x in enumerate(range(-140, 146, 14)))
+    return (P(dd, hc, sw) + f'<clipPath id="{i}"><path d="{dd}"/></clipPath><g clip-path="url(#{i})">' + P(Y('M20,-210 C130,-190 180,-110 170,40 L230,60 L230,-220Z', cy), esc_, op=.35) + fios
+            + P(Y('M-104,-112 Q-66,-160 6,-162', cy), sw=13, stroke=light(hc, .42), op=.22) + P(Y('M-92,-104 Q-58,-146 -14,-152', cy), sw=4, stroke='#fff', op=.28) + '</g>' + P(dd, sw=sw))
 def _fade(cy, hc, s=148):
     """laterais raspadas: cor translúcida + pontinhos"""
     out = ''
@@ -308,6 +321,7 @@ def _brows(c, face, cy, hc):
         elif st == 'grossa':   d = f'M{xi},{yi - 8} Q{q * 54},{y - 28} {xo},{yo} Q{q * 54},{y - 4} {xi},{yi + 10}Z'
         else:                  d = f'M{xi},{yi - 3} Q{q * 54},{y - 22} {xo},{yo} Q{q * 54},{y - 11} {xi},{yi + 6}Z'
         out += P(d, col, 3, stroke=col)
+        out += ''.join(P(f'M{q * (28 + n * 13)},{y - 2 - (6 if n in (2, 3) else 0) + (tilt * -.4 if n < 2 else 0):.0f} l{q * 9},{-7 if n < 3 else -3}', sw=2.4, stroke=light(col, .3) if n % 2 else dark(col, .5), op=.75) for n in range(5))
     return out
 
 def _eyes(c, cid, face, cy, sk):
@@ -322,9 +336,10 @@ def _eyes(c, cid, face, cy, sk):
             continue
         rx, ry = (25, 17) if peq else (27, 20)
         if face in ('surprise', 'creepy'): rx, ry = 29, 27
-        out += E_(x, ey, rx, ry, '#ffffff', 4)
+        out += P(f'M{x - rx - 3},{ey - 4} Q{x},{ey - ry - 24} {x + rx + 3},{ey - 4} Q{x},{ey - ry + 2} {x - rx - 3},{ey - 4}Z', dark(sk, .22), op=.55)
+        out += E_(x, ey, rx, ry, '#ffffff', 4) + P(f'M{x - rx + 3},{ey - 5} Q{x},{ey - ry - 3} {x + rx - 3},{ey - 5} Q{x},{ey - ry + 11} {x - rx + 3},{ey - 5}Z', '#8a90b8', op=.45)
         r = 8 if face == 'creepy' else (14 if ry >= 20 else 13)
-        out += C_(x - q * 3, ey + 1, r, iris, 3, dark(iris, .4)) + C_(x - q * 3, ey + 1, r * .55, '#140c14') + C_(x - q * 3 + 5, ey - 5, 4.6, '#fff') + C_(x - q * 3 - 5, ey + 6, 2.2, '#fff')
+        out += C_(x - q * 3, ey + 1, r, iris, 3, dark(iris, .4)) + ''.join(P(f'M{x - q * 3 + r * .5 * math.cos(a):.1f},{ey + 1 + r * .5 * math.sin(a):.1f} L{x - q * 3 + r * .86 * math.cos(a):.1f},{ey + 1 + r * .86 * math.sin(a):.1f}', sw=1.8, stroke=light(iris, .45), op=.8) for a in (.5, 1.1, 1.7, 2.3, 2.9, 3.6)) + C_(x - q * 3, ey + 1, r * .5, '#140c14') + C_(x - q * 3 + 5, ey - 5, 4.6, '#fff') + C_(x - q * 3 - 5, ey + 6, 2.2, '#fff')
         # pálpebra de cima, linha d'água e (sorrindo) bochecha empurrando o olho
         out += P(f'M{x - rx - 2},{ey - 2} Q{x},{ey - ry - 9} {x + rx + 2},{ey - 2}', sw=8 if not lash else 10)
         out += P(f'M{x - rx + 4},{ey - ry - 10} Q{x},{ey - ry - 20} {x + rx - 4},{ey - ry - 10}', sw=4, stroke=dark(sk, .3), op=.7)
@@ -370,7 +385,8 @@ def _beard(c, cy, sk):
         out += P(Y(f'M{-jx},{jy - 6} Q{-ch - 30},{qy - 4} {-ch},{qy - 4} Q0,{qy + 2} {ch},{qy - 4} Q{ch + 30},{qy - 4} {jx},{jy - 6}', cy), sw=7, stroke=col, op=.5)
         out += ''.join(P(f'M{x},{cy + y} l0,9', sw=3, stroke=hs, op=.7) for x, y in ((-18, 118), (0, 124), (18, 118), (-8, 134), (10, 134)))
     elif b == 'rala':
-        out += ''.join(C_(x, cy + y, 2.8, col, op=.75) for y in range(66, int(qy) - 2, 14) for x in range(-int(jx) + 26, int(jx) - 14, 17) if abs(x) > 46 or y > 108)
+        out += P(Y(f'M{-jx + 4},50 Q{-jx + 16},{jy} {-ch},{qy - 4} Q0,{qy + 4} {ch},{qy - 4} Q{jx - 16},{jy} {jx - 4},50 Q{jx - 34},92 40,104 Q0,96 -40,104 Q{-jx + 34},92 {-jx + 4},50Z', cy), col, op=.2)
+        out += ''.join(P(f'M{x + (y * 7 + x * 3) % 11 - 5},{cy + y + (x * 5 + y) % 9 - 4} l{1 if x > 0 else -1},5', sw=2.6, stroke=col, op=.7) for y in range(64, int(qy) - 4, 11) for x in range(-int(jx) + 18, int(jx) - 8, 13) if (abs(x) > 50 or y > 108) and abs(x) < jx - (y - 60) * .55)
     if g:
         w = 62 if b == 'cheia' else 44; t = 14 if (b == 'cheia' or c.get('bigode') is True) else 7
         out += P(Y(f'M0,61 Q22,52 {w - 14},66 Q{w},76 {w},84 Q{w - 24},{68 + t} 0,{66 + t / 2} Q{-w + 24},{68 + t} {-w},84 Q{-w},76 {-w + 14},66 Q-22,52 0,61Z', cy), col, 4 if t > 8 else 2)
@@ -406,8 +422,23 @@ def _mouth(c, cid, face, cy, sk):
         opn += vao
     return f'<g id="{cid}-mc">{closed}</g><g id="{cid}-mo" style="opacity:0">{opn}</g>'
 
+def _planos(c, expr, cy, sk):
+    """volume do rosto em dois tons: sombra da franja, órbita, maçã, lado do nariz, sulco e queixo"""
+    s, jx, jy, ch, qy = ROSTOS[c.get('rosto', 'redondo')]; d1, d2, hi = dark(sk, .3), dark(sk, .42), light(sk, .42); crianca = c.get('rosto') == 'crianca'
+    o = P(Y(f'M{-s + 6},-40 Q-90,-84 0,-84 Q90,-84 {s - 6},-40 Q92,-62 0,-60 Q-92,-62 {-s + 6},-40Z', cy), d1, op=.3)                              # sombra do cabelo na testa
+    o += P(Y(f'M{s - 4},-30 Q{s - 34},20 {s - 46},58 Q{jx - 26},{jy} {ch - 6},{qy - 2} L{jx},{jy + 6} L{s + 6},30Z', cy), d1, op=.34)                 # lateral em sombra
+    o += P(Y(f'M{-s + 14},-26 Q{-s + 10},34 {-jx + 12},{jy - 12}', cy), sw=8, stroke=hi, op=.55) + P(Y(f'M{-s + 26},-46 q6,-16 18,-24', cy), sw=6, stroke=hi, op=.5)
+    o += P(Y('M20,6 Q32,34 40,60 Q30,72 14,72 Q26,44 20,6Z', cy), d1, op=.28)                                                                       # sombra do nariz
+    if not crianca:
+        o += P(Y('M-42,60 Q-58,74 -60,94 M42,60 Q58,74 60,94', cy), sw=4, stroke=d2, op=.5)
+        o += P(Y(f'M{-jx + 6},62 q14,14 30,16 M{jx - 6},62 q-14,14 -30,16', cy), sw=4, stroke=d2, op=.3)
+        o += P(Y(f'M-15,{qy - 16} q15,-9 30,0', cy), sw=4, stroke=d2, op=.6) + E_(-4, cy + qy - 6, 15, 5, hi, op=.45)
+        o += P(Y('M-26,-58 q26,-7 52,0', cy), sw=3, stroke=d2, op=.32)
+    o += P(Y('M-80,38 q-12,2 -20,-5 M80,38 q12,2 20,-5', cy), sw=3, stroke=d2, op=.4) + E_(-88, cy + 30, 20, 7, hi, op=.38, rot=-14) + E_(82, cy + 30, 15, 5, hi, op=.25, rot=14)
+    return o
+
 def face(c, cid, expr, cy, sk):
-    out = _beard(c, cy, sk)
+    out = _planos(c, expr, cy, sk) + _beard(c, cy, sk)
     out += E_(-93, cy + 46, 27, 16, '#ff6a7a', op=.28) + E_(93, cy + 46, 27, 16, '#ff6a7a', op=.28)
     if c.get('sardas'): out += ''.join(C_(q * x, cy + y, 3, dark(sk, .35), op=.8) for q in (-1, 1) for x, y in ((72, 38), (90, 34), (104, 46), (84, 52), (64, 48)))
     if c.get('rugas'):
@@ -446,52 +477,82 @@ def _limb(pts, col, w):
     return (f'<path d="{d}" fill="none" stroke="{OL}" stroke-width="{w + 12}" stroke-linecap="round" stroke-linejoin="round"/>'
             f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
 
-def _hand(p0, p1, sk):
-    import math
+def taper(pts, ws, col, sw=8, fim=True):
+    """membro com largura variável (músculo e afinamento)"""
+    L, Rr = [], []; n = len(pts)
+    for i, ((x, y), w) in enumerate(zip(pts, ws)):
+        a, b = pts[max(0, i - 1)], pts[min(n - 1, i + 1)]; t = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        nx, ny = -(b[1] - a[1]) / t, (b[0] - a[0]) / t; L.append((x + nx * w / 2, y + ny * w / 2)); Rr.append((x - nx * w / 2, y - ny * w / 2))
+    f = lambda q: ' '.join(f'Q{q[i][0]:.1f},{q[i][1]:.1f} {(q[i][0] + q[i + 1][0]) / 2:.1f},{(q[i][1] + q[i + 1][1]) / 2:.1f}' for i in range(1, n - 1)) + f' L{q[-1][0]:.1f},{q[-1][1]:.1f}'
+    r0, r1 = ws[0] / 2, ws[-1] / 2; B = Rr[::-1]
+    d = f'M{L[0][0]:.1f},{L[0][1]:.1f} {f(L)} A{r1:.1f},{r1:.1f} 0 0 0 {B[0][0]:.1f},{B[0][1]:.1f} {f(B)} A{r0:.1f},{r0:.1f} 0 0 0 {L[0][0]:.1f},{L[0][1]:.1f}Z'
+    return P(d, col, sw), d
+
+def _hand(p0, p1, sk, aberta=False):
     x, y = p1; a = math.degrees(math.atan2(y - p0[1], x - p0[0])) - 90
-    q = 1 if x > 0 else -1
-    g = (E_(-q * 22, -2, 10, 17, sk, 6, rot=q * 40) + P('M-22,-12 C-28,18 -16,34 0,34 C16,34 28,18 22,-12 Q0,-24 -22,-12Z', sk, 6)
-         + P('M-8,32 L-7,14 M7,33 L6,15', sw=4))
+    q = 1 if x > 0 else -1; so, hi = dark(sk, .3), light(sk, .35)
+    if aberta:
+        g = ''.join(f'<g transform="rotate({r} {dx} 14)">{P(f"M{dx - 7},10 V{l} q7,11 14,0 V10Z", sk, 6)}{P(f"M{dx - 3},{l - 3} h6", sw=2.4, stroke=so)}</g>' for dx, l, r in ((-18, 40, 15), (-6, 49, 5), (6, 49, -5), (18, 41, -15)))
+        g += f'<g transform="rotate({q * 58} {-q * 18} 2)">' + P(f'M{-q * 18 - 8},2 v28 q8,10 16,0 v-28Z', sk, 6) + '</g>'
+        g += P('M-25,-10 Q-29,18 -19,26 Q0,31 19,26 Q29,18 25,-10 Q0,-23 -25,-10Z', sk, 6) + P('M-22,18 Q0,26 22,18 L20,8 Q0,16 -20,8Z', sk) + P('M-13,2 q12,10 26,3 M-10,12 q10,6 20,1', sw=3, stroke=so, op=.8)
+    else:
+        g = E_(-q * 23, 2, 10, 18, sk, 6, rot=q * 34) + P('M-23,-12 C-29,14 -23,30 -20,34 Q-14,43 -8,36 Q-2,45 4,37 Q11,44 16,34 Q28,20 23,-12 Q0,-24 -23,-12Z', sk, 6)
+        g += P('M-9,34 L-8,15 M3,36 L3,15 M14,32 L12,16', sw=3.4) + P('M-15,10 q4,-5 8,0 M-3,9 q4,-5 8,0 M8,11 q4,-4 7,0', sw=2.6, stroke=so) + P(f'M{-q * 20},-6 q{-q * 5},6 {-q * 4},14', sw=3, stroke=hi, op=.7)
     return f'<g transform="translate({x:.0f} {y:.0f}) rotate({a:.0f})">{g}</g>'
 
-def arm(c, side, x0, pts, sk, shirt):
-    """braço: manga até o cotovelo (ou inteira) e antebraço de pele"""
+ABERTAS = ('up', 'wave', 'cheer', 'shrug', 'run', 'point')
+def arm(c, side, x0, pts, sk, shirt, aberta=False):
+    """braço: manga com barra e dobras, bíceps, cotovelo, antebraço que afina no pulso, mão com dedos"""
     roupa = c.get('roupa', 'camiseta'); p0 = (x0, -392); p1, p2 = pts
     k = x0 / (92 if x0 > 0 else -92); p1 = (p1[0] + (x0 - (92 if x0 > 0 else -92)) * .7, p1[1])
     longa = roupa in ('terno', 'manga')
     lerp = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-    w = 34 if c.get('larg', 1) >= 1.05 else (28 if c.get('larg', 1) < .9 else 31)
-    out = _limb([p0, p1, p2], shirt if longa else sk, w)
-    if not longa:
-        fim = lerp(p0, p1, .8)
-        out += _limb([p0, fim], shirt, w + 7)
-        a, b = lerp(p0, p1, .7), lerp(p0, p1, .84)
-        out += f'<path d="M{a[0]:.0f},{a[1]:.0f} L{b[0]:.0f},{b[1]:.0f}" stroke="{c.get("trim") or light(shirt, .4)}" stroke-width="{w + 7}" fill="none"/>'
-    else:
-        a, b = lerp(p1, p2, .78), lerp(p1, p2, .9)
-        out += f'<path d="M{a[0]:.0f},{a[1]:.0f} L{b[0]:.0f},{b[1]:.0f}" stroke="#f4f0e8" stroke-width="{w}" fill="none"/>'
+    w = 38 if c.get('larg', 1) >= 1.05 else (31 if c.get('larg', 1) < .9 else 35); base = shirt if longa else sk
+    pt = [p0, lerp(p0, p1, .5), p1, lerp(p1, p2, .3), lerp(p1, p2, .7), p2]
+    out, d = taper(pt, [w, w + 4, w - 2, w + 2, w - 5, w - 11] if not longa else [w + 6, w + 7, w + 4, w + 3, w, w - 2], base); i = uid('br')
+    med = lambda q: ' L'.join(f'{x:.0f},{y:.0f}' for x, y in q)
+    out += (f'<clipPath id="{i}"><path d="{d}"/></clipPath><g clip-path="url(#{i})"><g transform="translate(9 6)">' + P('M' + med(pt), sw=w * .42, stroke=dark(base, .45), op=.3) + '</g><g transform="translate(-9 -7)">'
+            + P('M' + med(pt), sw=5, stroke=light(base, .45), op=.55) + '</g>' + P(f'M{p1[0] - 9:.0f},{p1[1] - 5:.0f} q9,9 18,1', sw=3.6, stroke=dark(base, .42), op=.75) + '</g>')
     lado = 'd' if x0 < 0 else 'e'  # o braço direito do personagem fica à esquerda da tela
     if lado in c.get('tattoo', ()) and not longa:
         t = []
-        for i, u in enumerate((.04, .2, .36, .52, .68)):
-            x, y = lerp(p1, p2, u)
-            t.append(f'<path d="M{x - 11:.0f},{y - 3:.0f} q9,-11 20,-1 q-3,13 -14,8" fill="none" stroke="#2f5560" stroke-width="4.5" stroke-linecap="round"/>' + C_(x + (7 if i % 2 else -7), y + 9, 4, '#2f5560'))
-        a, b = lerp(p1, p2, 0), lerp(p1, p2, .72)
-        out += f'<path d="M{a[0]:.0f},{a[1]:.0f} L{b[0]:.0f},{b[1]:.0f}" stroke="#3a6a78" stroke-width="{w - 4}" opacity=".35" stroke-linecap="round" fill="none"/>' + ''.join(t)
-    return out + _hand(p1, p2, sk)
+        for n, u in enumerate((.04, .16, .28, .4, .52, .64, .76)):
+            x, y = lerp(p1, p2, u); t.append(P(f'M{x - 12:.0f},{y - 3:.0f} q9,-11 21,-1 q-3,13 -14,8 M{x - 6:.0f},{y + 6:.0f} q8,5 14,-2', sw=3.4, stroke='#2f5560') + C_(x + (8 if n % 2 else -8), y + 8, 3, '#2f5560'))
+        a, b = lerp(p1, p2, 0), lerp(p1, p2, .78)
+        out += f'<g clip-path="url(#{i})">' + P(f'M{a[0]:.0f},{a[1]:.0f} L{b[0]:.0f},{b[1]:.0f}', sw=w, stroke='#3a6a78', op=.3) + ''.join(t) + '</g>'
+    if not longa:
+        fim = lerp(p0, p1, .84); ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0])); comp = math.hypot(fim[0] - p0[0], fim[1] - p0[1]); m0, m1 = w / 2 + 5, w / 2 + 9; trim = c.get('trim') or light(shirt, .4)
+        so = dark(shirt, .34) if shirt not in ('#1d1a26', '#2a2a3a', '#22202e') else '#565072'
+        g = P(f'M-4,{-m0} Q{comp * .5:.0f},{-m0 - 5} {comp:.0f},{-m1} Q{comp + 7:.0f},0 {comp:.0f},{m1} Q{comp * .5:.0f},{m0 + 3} -4,{m0} Q-{m0 + 4},0 -4,{-m0}Z', shirt, 8)
+        g += P(f'M{comp - 15:.0f},{-m1 + 2} Q{comp - 8:.0f},0 {comp - 15:.0f},{m1 - 2} L{comp - 3:.0f},{m1 - 2} Q{comp + 4:.0f},0 {comp - 3:.0f},{-m1 + 2}Z', trim) + P(f'M{comp - 20:.0f},{-m1 + 5} Q{comp - 13:.0f},0 {comp - 20:.0f},{m1 - 5}', sw=2.6, stroke=so, op=.9, extra='stroke-dasharray="6 5"')
+        g += P(f'M6,{-m0 + 6} q14,8 26,4 M{comp * .34:.0f},{m0 - 5} q14,-12 26,-10 M{comp * .22:.0f},{m0 - 12} q10,-6 18,-5', sw=4, stroke=so, op=.75)
+        out += f'<g transform="translate({p0[0]:.0f} {p0[1]}) rotate({ang:.0f})">{g}</g>'
+        if c.get('capitao') and lado == 'e':                                     # braçadeira de capitão
+            z = lerp(p0, p1, .5); out += f'<g transform="translate({z[0]:.0f} {z[1]:.0f}) rotate({ang:.0f})">' + P(f'M-11,{-m1 - 1} Q-6,0 -11,{m1 + 1} L11,{m1 + 1} Q16,0 11,{-m1 - 1}Z', '#fff4d6' if shirt != '#f4f0e8' else '#e8483a', 6) + P('M2,-7 q-7,7 0,14', sw=4, stroke='#c4182c') + '</g>'
+    else:
+        a, b = lerp(p1, p2, .78), lerp(p1, p2, .9)
+        out += f'<path d="M{a[0]:.0f},{a[1]:.0f} L{b[0]:.0f},{b[1]:.0f}" stroke="#f4f0e8" stroke-width="{w}" fill="none"/>'
+    return out + _hand(p1, p2, sk, aberta)
 
 def legs(c, sk):
     w = c.get('larg', 1); roupa = c.get('roupa', 'camiseta'); pants = c['pants']; shoe = c['shoe']; out = ''
     sola = dark(shoe, .45) if shoe != '#ffffff' else '#9aa0b8'
+    todas = []
     for q in (-1, 1):
+        if out: todas.append(out); out = ''
         x = q * 43 * min(1.04, max(.9, w))
         if roupa == 'uni' and c.get('descalco'):
             out += _limb([(x, -190), (x, -14)], sk, 34) + P(f'M{x - 9},-112 q9,6 18,0', sw=4, stroke=dark(sk, .35))
         elif roupa == 'uni':
             meia = c.get('meia') or c['shirt']
-            out += _limb([(x, -190), (x, -96)], sk, 34) + P(f'M{x - 9},-116 q9,6 18,0', sw=4, stroke=dark(sk, .35))
-            out += f'<path d="M{x - 22},-104 L{x + 22},-104 L{x + 18},-22 L{x - 18},-22Z" fill="{meia}" stroke="{OL}" stroke-width="6" stroke-linejoin="round"/>'
-            out += f'<path d="M{x - 20},-88 h40" stroke="{c.get("trim") or dark(pants, .1)}" stroke-width="10"/><path d="M{x - 19},-72 h38" stroke="{c.get("trim") or dark(pants, .1)}" stroke-width="4"/>'
+            tr = c.get('trim') or dark(pants, .1); mi = dark(meia, .3) if meia not in ('#1d1a26', '#22202e') else '#565072'
+            out += taper([(x, -204), (x, -165), (x + q, -126), (x + q, -92)], [48, 45, 37, 38], sk)[0]
+            out += P(f'M{x + 9},-196 q7,30 3,66', sw=9, stroke=dark(sk, .4), op=.3) + P(f'M{x - 14},-190 q-4,26 -1,48', sw=5, stroke=light(sk, .4), op=.55)
+            out += P(f'M{x - 11},-130 q11,9 22,0 M{x - 9},-114 q9,-6 18,0', sw=3.6, stroke=dark(sk, .42), op=.85)
+            out += f'<path d="M{x - 22},-106 Q{x - 29},-74 {x - 18},-22 L{x + 18},-22 Q{x + 29},-74 {x + 22},-106 Q{x},-98 {x - 22},-106Z" fill="{meia}" stroke="{OL}" stroke-width="7" stroke-linejoin="round"/>'
+            out += P(f'M{x - 21},-89 Q{x},-82 {x + 21},-89', sw=9, stroke=tr, cap='butt') + P(f'M{x - 20},-74 Q{x},-67 {x + 20},-74', sw=4, stroke=tr, cap='butt')
+            out += ''.join(P(f'M{x + z},-62 Q{x + z * 1.05},-44 {x + z * .8},-27', sw=2.4, stroke=mi, op=.7) for z in (-15, -5, 5, 15)) + P(f'M{x + 14},-68 Q{x + 17},-44 {x + 12},-26', sw=9, stroke='#14101c', op=.14)
+            out += P(f'M{x - 20},-101 Q{x},-93 {x + 20},-101', sw=3, stroke=mi, op=.8)
         elif roupa == 'vestido':
             out += _limb([(x, -190), (x, -24)], c.get('meiacalca') or sk, 28)
         else:
@@ -507,7 +568,9 @@ def legs(c, sk):
         if roupa == 'uni':
             out += ''.join(f'<rect x="{x + q * d - 5}" y="5" width="10" height="9" rx="2" fill="{OL}"/>' for d in (-14, 8, 32))
             out += P(f'M{x - q * 14},-14 Q{x + q * 10},-8 {x + q * 34},-16', sw=6, stroke=light(shoe, .5) if shoe != '#ffffff' else '#4a9be8')
-    return out
+            out += P(f'M{x + q * 26},-20 Q{x + q * 22},-10 {x + q * 28},-2 M{x - q * 18},-30 q{-q * 5},12 0,22', sw=2.6, stroke=dark(shoe, .45) if shoe not in ('#1d1a26', '#22213a') else '#7a7698', op=.9) + P(f'M{x + q * 10},-29 q{q * 9},2 {q * 13},8', sw=4, stroke='#fff', op=.75)
+    todas.append(out)
+    return todas[0], ''.join(todas[1:])
 
 def torso(c, cid, shirt, sk):
     w = c.get('larg', 1); roupa = c.get('roupa', 'camiseta'); pants = c['pants']; out = ''
@@ -537,6 +600,14 @@ def torso(c, cid, shirt, sk):
     # sombra, luz e dobras
     deco += (f'<path d="M36,-446 L{sh + 20:.0f},-446 L{wa + 40:.0f},-90 L48,-90 Q{wa - 6:.0f},-280 36,-446Z" fill="#14101c" opacity=".15"/>'
              + P(f'M-{wa - 8:.0f},-300 q26,4 44,22 M{wa - 8:.0f},-306 q-24,8 -40,28 M-{wa - 12:.0f},-226 q30,-10 62,-2 M{wa - 14:.0f},-224 q-22,-14 -46,-8 M-{sh - 30:.0f},-384 q14,24 6,48 M{sh - 30:.0f},-384 q-14,24 -6,48', sw=5, stroke=fold, op=.8))
+    if roupa in ('uni', 'camiseta', 'polo'):
+        malha = ''.join(P(f'M{x},-446 L{x - 60},-190', sw=1.6, stroke=fold, op=.28) for x in range(-90, 190, 14)) + ''.join(P(f'M{x},-446 L{x + 60},-190', sw=1.6, stroke='#fff', op=.16) for x in range(-190, 110, 14))
+        deco = deco + malha if roupa == 'uni' else deco
+        deco += P(f'M-{wa - 16:.0f},-268 q34,16 70,4 M{wa - 14:.0f},-262 q-30,18 -62,10 M-20,-214 q22,-18 60,-14 M-{sh - 44:.0f},-352 q22,10 34,2 M{sh - 40:.0f},-346 q-20,12 -34,4', sw=4, stroke=fold, op=.6)
+        deco += P(f'M-{wa - 10:.0f},-286 q30,10 52,30 M{wa - 20:.0f},-290 q-18,8 -32,26', sw=4, stroke='#fff', op=.4)
+        deco += P(f'M-{wa + 2:.0f},-216 Q0,-202 {wa + 2:.0f},-216', sw=2.6, stroke=fold, op=.9, extra='stroke-dasharray="7 5"') + P(f'M-52,-438 Q-76,-420 -{sh - 22:.0f},-372 M52,-438 Q76,-420 {sh - 22:.0f},-372', sw=3, stroke=fold, op=.7, extra='stroke-dasharray="7 5"')
+        deco += P('M-60,-444 Q0,-372 60,-444 Q0,-398 -60,-444Z', '#14101c', op=.2)
+        if roupa == 'uni': deco += ''.join(P(f'M{q * (wa + 3):.0f},-306 Q{q * (wa - 13):.0f},-262 {q * (wa - 5):.0f},-196 L{q * (wa + 12):.0f},-196 L{q * (wa + 12):.0f},-306Z', trim, op=.85) for q in (-1, 1))
     out += f'<clipPath id="{cl}"><path d="{corpo}"/></clipPath><g clip-path="url(#{cl})">{deco}</g>' + P(corpo, sw=8)
     out += P(f'M-{sh - 11:.0f},-384 Q-{sh - 16:.0f},-418 -44,-430', sw=7, stroke=c.get('rim', '#fff4d6'), op=.7)
     # gola / acabamento
@@ -564,14 +635,24 @@ def neck(c, sk, cy):
     return out
 
 # ------------------------------------------------------------------ montagem
+def contorno(frag, mais=10):
+    """silhueta escura por trás das formas principais: linha de fora grossa, linhas de dentro finas"""
+    out = ''
+    for m in re.finditer(r'<(path|circle|ellipse) [^>]*?/>', re.sub(r'<clipPath.*?</clipPath>', '', frag)):
+        t = m.group(0); f = re.search(r'fill="([^"]+)"', t); w = re.search(r'stroke-width="([\d.]+)"', t)
+        if not f or f[1] == 'none' or not w or float(w[1]) < 6 or f'stroke="{OL}"' not in t: continue
+        out += re.sub(r'stroke-width="[\d.]+"', f'stroke-width="{float(w[1]) + mais:g}"', t.replace(f'fill="{f[1]}"', f'fill="{OL}"'))
+    return out
+POSE = {}   # pose de cada personagem desenhado, para o Comp.life animar braços e pernas de acordo
 def draw(c, cid, x, y, scale=1.0, pose='hang', face_='neutral', flip=False, props=(), headonly=False):
     sk = F.SKIN.get(c['skin'], c['skin']); cy = -588
     w = c.get('larg', 1); shirt = '#e8483a' if 'jacket' in props else c['shirt']
     al, ar = F.ARMS[pose]
-    body_arms = arm(c, 'l', -92 * w, al, sk, shirt) + arm(c, 'r', 92 * w, ar, sk, shirt)
+    POSE[cid] = pose; ab = pose in ABERTAS
+    a_l, a_r = arm(c, 'l', -92 * w, al, sk, shirt, ab and pose != 'point'), arm(c, 'r', 92 * w, ar, sk, shirt, ab)
     if 'phone' in props:
         hx, hy = ar[-1]; hx += (w - 1) * 64
-        body_arms += f'<rect x="{hx - 30}" y="{hy - 70}" width="62" height="105" rx="12" fill="#2a2840" stroke="{OL}" stroke-width="6"/><rect x="{hx - 21}" y="{hy - 60}" width="44" height="78" rx="6" fill="#7fe0c0"/>'
+        a_r += f'<rect x="{hx - 30}" y="{hy - 70}" width="62" height="105" rx="12" fill="#2a2840" stroke="{OL}" stroke-width="6"/><rect x="{hx - 21}" y="{hy - 60}" width="44" height="78" rx="6" fill="#7fe0c0"/>'
     back, front = hair(c, cy)
     s = ROSTOS[c.get('rosto', 'redondo')][0]
     hp = Y(head_path(c.get('rosto', 'redondo')), cy)
@@ -613,8 +694,10 @@ def draw(c, cid, x, y, scale=1.0, pose='hang', face_='neutral', flip=False, prop
             acc += ''.join(P(f'M{x},{y} h10', sw=3) for x, y in ((-59, -396), (-64, -360), (-66, -320), (-64, -280), (58, -392), (68, -350), (66, -300)))
         if 'jacket' in props: acc += f'<rect x="-108" y="-330" width="216" height="26" fill="#f4f0e8"/>'
         if 'pajama' in props: acc += ''.join(C_(px, py, 11, '#fff', op=.85) for px, py in ((-60, -380), (10, -400), (70, -360), (-40, -300), (40, -280), (-70, -240), (60, -230)))
-        body = (E_(0, 8, 140 * w, 22, '#000', op=.17) + neck(c, sk, cy) + legs(c, sk) + torso(c, cid, shirt, sk) + acc + body_arms)
-    svg = f'<g id="{cid}-b">{body}<g id="{cid}-h">{back}{head}{face(c, cid, face_, cy, sk)}{front}{extras}</g></g>'
+        p_e, p_d = legs(c, sk); tr_ = torso(c, cid, shirt, sk)
+        body = (E_(0, 8, 140 * w, 22, '#000', op=.17) + neck(c, sk, cy) + f'<g id="{cid}-ll">{contorno(p_e, 7)}{p_e}</g><g id="{cid}-lr">{contorno(p_d, 7)}{p_d}</g>' + contorno(tr_) + tr_ + acc
+                + f'<g id="{cid}-al">{a_l}</g><g id="{cid}-ar">{a_r}</g>')
+    svg = f'<g id="{cid}-w"><g id="{cid}-b">{body}<g id="{cid}-h">{contorno(back + head + front)}<g id="{cid}-hb">{back}</g>{head}<g id="{cid}-f">{face(c, cid, face_, cy, sk)}</g>{front}{extras}</g></g></g>'
     if c.get('pedra'):
         def stone(m):
             h = m.group(0)

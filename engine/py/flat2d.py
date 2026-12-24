@@ -39,7 +39,26 @@ def bg_sunburst(c1='#ffd84d', c2='#ffab2e', cx=540, cy=900, n=22):
     g = gid('rg')
     return svg(f'<defs><radialGradient id="{g}" cx=".5" cy=".47" r=".6"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/>'
                f'<stop offset="1" stop-color="{c2}" stop-opacity="0"/></radialGradient></defs>'
-               f'<rect width="{W}" height="{H}" fill="{c2}"/>{"".join(rays)}<rect width="{W}" height="{H}" fill="url(#{g})"/>')
+               f'<rect width="{W}" height="{H}" fill="{c2}"/>{"".join(rays)}<rect width="{W}" height="{H}" fill="url(#{g})"/>{_ambiente_raios(c2)}')
+
+def _ambiente_raios(c2):
+    """retícula nas bordas, torcida em silhueta e palco: tira o vazio do fundo de raios"""
+    import math, elenco as EL
+    es, me = EL.mix(c2, '#2a1236', .55), EL.mix(c2, '#2a1236', .3); o = ''
+    for r_ in range(26):
+        for q in range(15):
+            x = q * 78 + (r_ % 2) * 39; y = r_ * 76; d = math.hypot((x - 540) / 540, (y - 900) / 960)
+            if d > .82: o += f'<circle cx="{x}" cy="{y}" r="{min(20, (d - .82) * 36 + 3):.0f}" fill="{me}" opacity=".28"/>'
+    for fila, (y, r, c, op) in enumerate(((1330, 44, me, .5), (1420, 56, es, .5))):
+        for k in range(13 - fila * 2):
+            x = k * (92 + fila * 20) - 14 + (k * 37) % 23; yy = y + (k * 53) % 34; s_ = r
+            o += f'<g opacity="{op}" fill="{c}"><circle cx="{x}" cy="{yy}" r="{s_ * .55:.0f}"/><path d="M{x - s_},{yy + s_ * 2.6:.0f} Q{x - s_},{yy + s_ * .7:.0f} {x},{yy + s_ * .7:.0f} T{x + s_},{yy + s_ * 2.6:.0f}Z"/>'
+            if k % 2 == fila: o += f'<path d="M{x - s_ * .7:.0f},{yy + s_ * 1.2:.0f} L{x - s_ * 1.05:.0f},{yy - s_:.0f} M{x + s_ * .7:.0f},{yy + s_ * 1.2:.0f} L{x + s_ * 1.05:.0f},{yy - s_:.0f}" stroke="{c}" stroke-width="{s_ * .36:.0f}" stroke-linecap="round"/>'
+            o += '</g>'
+    o += f'<path d="M-20,1560 Q540,1470 1100,1560 V1940 H-20Z" fill="{es}" opacity=".62"/><path d="M-20,1560 Q540,1470 1100,1560" fill="none" stroke="{OL}" stroke-width="9"/><path d="M-20,1582 Q540,1492 1100,1582" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/>'
+    o += ''.join(f'<path d="M{x},{1548 - 70 * (1 - ((x - 540) / 560) ** 2) + 24:.0f} L{540 + (x - 540) * 1.7:.0f},1930" stroke="#fff" stroke-width="3" opacity=".12"/>' for x in range(0, 1081, 90))
+    o += f'<ellipse cx="540" cy="1790" rx="560" ry="110" fill="#fff6c8" opacity=".22"/>'
+    return o
 
 def bg_navy(c='#232657'):
     g = gid('nv')
@@ -63,12 +82,12 @@ def bg_stadium(light='day', seed=7):
              + f'<rect x="0" y="1120" width="{W}" height="14" fill="#f4f0e8"/>'
              f'<ellipse cx="540" cy="1520" rx="260" ry="90" fill="none" stroke="#f4f0e8" stroke-width="10"/>'
              f'<line x1="540" y1="1120" x2="540" y2="1920" stroke="#f4f0e8" stroke-width="8"/>'
-             f'<rect x="340" y="1120" width="400" height="120" fill="none" stroke="#f4f0e8" stroke-width="8"/>' + CN.grama())
+             f'<rect x="340" y="1120" width="400" height="120" fill="none" stroke="#f4f0e8" stroke-width="8"/>' + CN.campo_vivo(light) + CN.grama())
     stands = (f'<rect x="0" y="700" width="{W}" height="420" fill="#5a4a8a" stroke="{OL}" stroke-width="6"/>'
               f'<rect x="0" y="700" width="{W}" height="26" fill="#f4f0e8" opacity=".8"/>'
               + CN.arquibancada(seed) + CN.cobertura() + CN.faixas_e_placas())
     sun_el = f'<circle cx="880" cy="300" r="80" fill="{sun}" stroke="{OL}" stroke-width="5"/>'
-    return svg(f'<defs>{grad(g, s1, s2)}</defs><rect width="{W}" height="{H}" fill="url(#{g})"/>{sun_el}{flood}{stands}{field}{CN.tag("estadio")}')
+    return svg(f'<defs>{grad(g, s1, s2)}</defs><rect width="{W}" height="{H}" fill="url(#{g})"/>{sun_el}{CN.ceu_estadio(light)}{flood}{stands}{field}{CN.tag("estadio")}')
 
 def _windows(x0, y0, x1, y1, col, step=(58, 70), size=(26, 34), seed=1, lit=1.0, off='#3a3566'):
     rng = np.random.default_rng(seed); out = []
@@ -649,6 +668,7 @@ class Comp:
         n = max(1, int((t1 - t0) / 0.9))
         s.tl.append(f'tl.fromTo("#{cid}-b",{{y:0}},{{y:-{bob},duration:0.9,repeat:{n},yoyo:true,ease:"sine.inOut"}},{t0:.3f});')
         s.tl.append(f'tl.fromTo("#{cid}-h",{{rotation:-1.2}},{{rotation:1.2,transformOrigin:"50% 90%",duration:1.3,repeat:{max(1, int((t1 - t0) / 1.3))},yoyo:true,ease:"sine.inOut"}},{t0:.3f});')
+        s.gesto(cid, t0, t1)
         if blink:
             t = t0 + 0.9
             while t < t1 - 0.2:
@@ -659,6 +679,29 @@ class Comp:
                 op = 1 if k % 2 == 0 else 0
                 s.tl.append(f'tl.set("#{cid}-mo",{{opacity:{op}}},{t:.3f});tl.set("#{cid}-mc",{{opacity:{1 - op}}},{t:.3f});'); t += 0.11; k += 1
             s.tl.append(f'tl.set("#{cid}-mo",{{opacity:0}},{b:.3f});tl.set("#{cid}-mc",{{opacity:1}},{b:.3f});')
+
+    def gesto(s, cid, t0, t1):
+        """corpo vivo de acordo com a pose: braços no ombro, pernas no quadril, rosto que vira, cabelo que acompanha e troca de peso"""
+        import elenco
+        pose = elenco.POSE.get(cid); d = t1 - t0; h = sum(map(ord, cid)) % 7
+        if not pose or d < .3: return
+        def vai(parte, frm, to, dur, atraso=0.0):
+            n = max(1, int((d - atraso) / dur))
+            s.tween(f'#{cid}-{parte}', frm, dict(to, duration=round(dur, 3), repeat=n, yoyo=True, ease='sine.inOut'), t0 + atraso)
+        rot = lambda parte, a, b, o, dur, atraso=0.0: vai(parte, {'rotation': a, 'svgOrigin': o}, {'rotation': b, 'svgOrigin': o}, dur, atraso)
+        OE, OD, QE, QD = '-92 -392', '92 -392', '-43 -205', '43 -205'
+        vai('f', {'x': -5 + h % 3, 'y': 0}, {'x': 7 - h % 3, 'y': 2}, 1.0 + .09 * h)
+        rot('hb', -1.6, 1.6, '0 -640', .8 + .05 * h)
+        if pose == 'run':
+            rot('ll', -24, 26, QE, .17); rot('lr', 26, -24, QD, .17); rot('al', -20, 18, OE, .17); rot('ar', 16, -18, OD, .17)
+            vai('w', {'y': 0}, {'y': -13}, .17)
+        elif pose in ('up', 'cheer'):
+            rot('al', -9, 10, OE, .3 + .012 * h); rot('ar', 10 if pose == 'up' else -3, -9 if pose == 'up' else 4, OD, .3 + .012 * h)
+            vai('w', {'y': 0}, {'y': -20}, .3 + .012 * h); rot('ll', 0, 7, QE, .3 + .012 * h); rot('lr', 0, -7, QD, .3 + .012 * h)
+        else:
+            amp = {'wave': (3, 15, .26), 'point': (4, 6, .5), 'shrug': (7, 7, .55), 'phone2': (4, 4, .22), 'temple': (5, 5, .2), 'knock': (3, 14, .16)}.get(pose, (3.5, 3.5, .85))
+            rot('al', -amp[0], amp[0], OE, amp[2] if pose not in ('wave', 'point', 'knock') else .85); rot('ar', amp[1], -amp[1], OD, amp[2])
+            rot('w', -1.1, 1.1, '0 0', 1.1 + .06 * h)
 
     def tween(s, sel, frm, to, t):
         s.tl.append(f'tl.fromTo("{sel}",{json.dumps(frm)},{json.dumps(to)},{t:.3f});')

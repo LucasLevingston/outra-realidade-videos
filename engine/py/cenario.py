@@ -185,6 +185,49 @@ def cidade_detalhes(mode, seed=3):
 def passaros(y, cor=OL, n=3):
     return ''.join(f'<path d="M{i * 62},{y + (i % 2) * 34} q14,-18 26,0 q12,-18 26,0" fill="none" stroke="{cor}" stroke-width="6" stroke-linecap="round"/>' for i in range(n))
 
+def nuvem(x, y, s=1.0, c='#ffffff', sombra='#cfe3f2'):
+    d = f'M{x - 110 * s:.0f},{y:.0f} q{-34 * s:.0f},{-6 * s:.0f} {-26 * s:.0f},{-40 * s:.0f} q{16 * s:.0f},{-32 * s:.0f} {52 * s:.0f},{-20 * s:.0f} q{22 * s:.0f},{-56 * s:.0f} {82 * s:.0f},{-34 * s:.0f} q{46 * s:.0f},{-34 * s:.0f} {78 * s:.0f},{14 * s:.0f} q{52 * s:.0f},{-6 * s:.0f} {46 * s:.0f},{42 * s:.0f} q{-4 * s:.0f},{38 * s:.0f} {-40 * s:.0f},{38 * s:.0f}Z'
+    return (f'<path d="{d}" fill="{c}" stroke="{OL}" stroke-width="5" stroke-linejoin="round"/><path d="M{x - 104 * s:.0f},{y - 9 * s:.0f} q{60 * s:.0f},{-22 * s:.0f} {110 * s:.0f},{-6 * s:.0f} t{104 * s:.0f},{-10 * s:.0f}" fill="none" stroke="{sombra}" stroke-width="{12 * s:.0f}" stroke-linecap="round"/>'
+            f'<path d="M{x - 52 * s:.0f},{y - 62 * s:.0f} q{22 * s:.0f},{-34 * s:.0f} {54 * s:.0f},{-20 * s:.0f}" fill="none" stroke="#fff" stroke-width="{7 * s:.0f}" stroke-linecap="round" opacity=".8"/>')
+
+def ceu_estadio(light):
+    """céu com profundidade: nuvens (dia e tarde) ou estrelas, lua e prédios acesos (noite), halo nos refletores"""
+    rng = np.random.default_rng(29); b = ''
+    if light == 'night':
+        b += ''.join(f'<circle cx="{int(rng.integers(0, W))}" cy="{int(rng.integers(10, 560))}" r="{1.5 + rng.random() * 2.5:.1f}" fill="#fff" opacity="{.35 + rng.random() * .6:.2f}"/>' for _ in range(85))
+        x = -10
+        while x < W:
+            w, h = int(rng.integers(50, 105)), int(rng.integers(50, 170)); b += f'<rect x="{x}" y="{668 - h}" width="{w}" height="{h}" fill="#2b2358" stroke="#1b1640" stroke-width="4"/>'
+            b += ''.join(f'<rect x="{x + 9 + i * 17}" y="{680 - h + j * 24}" width="8" height="11" fill="#ffd98a" opacity="{(.15, .85)[int(rng.random() < .5)]}"/>' for i in range((w - 14) // 17) for j in range(max(1, (h - 24) // 24)))
+            x += w + 4
+        b += ''.join(f'<circle cx="{x}" cy="95" r="{r}" fill="#fff3c4" opacity="{o}"/>' for x in (128, 954) for r, o in ((210, .07), (140, .1), (90, .16)))
+    else:
+        c, so = ('#ffffff', '#cfe3f2') if light == 'day' else ('#ffd9b8', '#f0a58c')
+        b += nuvem(250, 260, 1.0, c, so) + nuvem(700, 190, .7, c, so) + nuvem(560, 560, 1.15, c, so) + nuvem(980, 480, .8, c, so) + nuvem(60, 520, .7, c, so)
+    return b
+
+def campo_vivo(light):
+    """gramado com corte, luz, bancos de reserva, câmera de TV, gandulas, irrigação e marcas de jogo"""
+    rng = np.random.default_rng(41); b = ''
+    b += f'<path d="M0,1134 H{W} V1190 Q540,1164 0,1190Z" fill="#14101c" opacity=".2"/>'                                                     # sombra da arquibancada
+    b += ''.join(f'<path d="M0,{y} H{W}" stroke="#ffffff" stroke-width="{h}" opacity=".045"/>' for y, h in ((1230, 34), (1330, 46), (1460, 62), (1630, 80), (1830, 96)))
+    if light == 'night': b += ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * .28:.0f}" fill="#eaffc8" opacity=".12"/>' for x, y, r in ((250, 1500, 330), (850, 1500, 330), (540, 1740, 460)))
+    for _ in range(26):                                                                                                                      # torrões e falhas
+        x, y = int(rng.integers(20, W - 20)), int(rng.integers(1240, 1890)); b += f'<path d="M{x},{y} q9,-7 20,-1 q8,7 -4,9 q-13,2 -16,-8Z" fill="{("#2f7d42", "#58b562", "#6a4a2e")[int(rng.integers(3))]}" opacity=".65"/>'
+    for _ in range(60):
+        x, y = int(rng.integers(0, W)), int(rng.integers(1420, 1910)); b += f'<path d="M{x},{y} q-3,-15 -9,-20 M{x},{y} q1,-17 3,-25 M{x},{y} q5,-13 12,-17" fill="none" stroke="#5fbf66" stroke-width="3" stroke-linecap="round" opacity=".8"/>'
+    for q, x in ((1, 226), (-1, 854)):                                                                                                       # bancos de reserva com gente
+        b += f'<path d="M{x - 92},1196 v-58 q0,-28 28,-28 h128 q28,0 28,28 v58Z" fill="#7fc4e8" fill-opacity=".8" stroke="{OL}" stroke-width="6"/>'
+        b += ''.join(f'<path d="M{x - 66 + k * 44 - 17},1192 q2,-34 17,-34 t17,34Z" fill="{("#ffd23f", "#e8483a")[q < 0]}" stroke="{OL}" stroke-width="4"/><circle cx="{x - 66 + k * 44}" cy="1146" r="13" fill="{PELES[k % len(PELES)]}" stroke="{OL}" stroke-width="4"/><path d="M{x - 79 + k * 44},1144 q2,-16 13,-15 t13,15Z" fill="{CABELOS[k % len(CABELOS)]}"/>' for k in range(4))
+        b += f'<path d="M{x - 96},1198 h192" stroke="{OL}" stroke-width="9" stroke-linecap="round"/><path d="M{x - 78},1126 q24,-10 60,-8" stroke="#fff" stroke-width="6" fill="none" opacity=".8" stroke-linecap="round"/>'
+    b += (f'<path d="M540,1206 l-34,44 M540,1206 l34,44 M540,1206 v44" stroke="{OL}" stroke-width="7" stroke-linecap="round"/><rect x="500" y="1164" width="76" height="42" rx="8" fill="#3a3a5a" stroke="{OL}" stroke-width="6"/>'
+          f'<rect x="478" y="1174" width="26" height="24" rx="4" fill="#7fd6ff" stroke="{OL}" stroke-width="5"/><circle cx="560" cy="1176" r="6" fill="#ff4a4a"/>')
+    for x, y in ((388, 1218), (694, 1220)):                                                                                                  # gandulas com bola
+        b += (f'<path d="M{x - 15},{y + 30} v-22 q0,-20 15,-20 t15,20 v22Z" fill="#8f6cc9" stroke="{OL}" stroke-width="4"/><circle cx="{x}" cy="{y - 24}" r="13" fill="#c98a5e" stroke="{OL}" stroke-width="4"/><path d="M{x - 13},{y - 26} q3,-15 13,-14 t13,14Z" fill="#2a1a14"/>'
+              f'<circle cx="{x}" cy="{y + 6}" r="10" fill="#fff" stroke="{OL}" stroke-width="4"/>')
+    b += ''.join(f'<path d="M{x},{y} l{q * 13},-3 M{x + q * 18},{y + 9} l{q * 13},-3" stroke="#2c6e3c" stroke-width="6" stroke-linecap="round" opacity=".7"/>' for x, y, q in ((180, 1700, 1), (300, 1660, 1), (760, 1720, -1), (880, 1650, -1), (470, 1840, 1)))
+    return b
+
 # ------------------------------------------------------------------ camada que se mexe
 _n = [0]
 def vida(C, kind, t0, t1):

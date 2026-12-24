@@ -21,6 +21,8 @@ KIT = {
     'argentina': _u('#8ccdf0', '#1d1a26', '#f4f0e8', '#f4f0e8', '#f4f0e8'), 'alemanha': _u('#f4f0e8', '#1d1a26', '#c4182c'),
     'roma': _u('#8a1f36', '#8a1f36', '#ffb347'), 'bayern': _u('#d8232a', '#d8232a', '#f4f0e8'), 'tottenham': _u('#f4f0e8', '#1f2a5a', '#1f2a5a'),
     'real': _u('#f8f6f0', '#f8f6f0', '#8f6cc9'), 'napoli': _u('#4ab8ec', '#f4f0e8', '#f4f0e8'), 'portugal': _u('#c4182c', '#1f6a40', '#ffd23f'),
+    'holanda': _u('#ff7a1a', '#f4f0e8', '#1d1a26', '#ff7a1a'), 'yashin': _u('#22202e', '#22202e', '#f4f0e8', '#22202e'), 'mundo': _u('#3a4fb8', '#f4f0e8', '#ffd23f', '#3a4fb8'),
+    'verde': _u('#3f9e6a', '#f4f0e8', '#f4f0e8', '#3f9e6a'),
     'goleiro_v': _u('#2fbf71', '#2fbf71', '#1d1a26'), 'goleiro_p': _u('#2a2a3a', '#2a2a3a', '#ffd23f'), 'goleiro_l': _u('#ff8a2a', '#ff8a2a', '#1d1a26'),
 }
 
@@ -34,7 +36,9 @@ def trofeu(size=260, c1='#e6e9f2', c2='#aab0c4', orelhas=True):
     return (f'<svg viewBox="0 0 200 240" width="{size}" height="{size * 1.2:.0f}" style="display:block;overflow:visible">{a}'
             f'<path d="M40,20 L160,20 Q160,130 100,140 Q40,130 40,20Z" fill="{c1}" stroke="{OL}" stroke-width="7"/><path d="M125,24 L156,24 Q154,120 104,136 Q128,96 125,24Z" fill="{c2}"/>'
             f'<path d="M56,34 Q56,88 76,112" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>'
-            f'<rect x="88" y="138" width="24" height="40" fill="{c2}" stroke="{OL}" stroke-width="6"/><rect x="52" y="176" width="96" height="46" rx="8" fill="#6a4632" stroke="{OL}" stroke-width="7"/></svg>')
+            f'<ellipse cx="100" cy="21" rx="60" ry="9" fill="{c2}" stroke="{OL}" stroke-width="5"/><path d="M42,46 Q100,60 158,46 M47,64 Q100,78 153,64" fill="none" stroke="{OL}" stroke-width="2.5" opacity=".6"/><path d="M60,104 Q100,150 140,104" fill="none" stroke="{OL}" stroke-width="2.5" opacity=".5"/>'
+            f'<path d="M100,70 l7,15 16,2 -12,11 3,16 -14,-8 -14,8 3,-16 -12,-11 16,-2Z" fill="#fff6c8" stroke="{OL}" stroke-width="3" stroke-linejoin="round"/><path d="M68,42 Q67,70 76,92" fill="none" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>'
+            f'<rect x="88" y="138" width="24" height="40" fill="{c2}" stroke="{OL}" stroke-width="6"/><rect x="52" y="176" width="96" height="46" rx="8" fill="#6a4632" stroke="{OL}" stroke-width="7"/><ellipse cx="100" cy="160" rx="19" ry="8" fill="{c1}" stroke="{OL}" stroke-width="4"/><rect x="72" y="188" width="56" height="21" rx="4" fill="#ffd98a" stroke="{OL}" stroke-width="3.5"/><path d="M80,195 h40 M84,202 h32" stroke="{OL}" stroke-width="2.5"/><path d="M60,184 v28" stroke="#fff" stroke-width="4" opacity=".35"/></svg>')
 TACA = {'champions': lambda: trofeu(250), 'mundo': lambda: trofeu(230, '#ffd23f', '#d89a20', False), 'ouro': lambda: trofeu(230, '#ffd23f', '#d89a20'), 'liberta': lambda: trofeu(230, '#d8c9a0', '#9a8458')}
 def gol(s=1.0):
     net = ''.join(f'<line x1="{x}" y1="20" x2="{x}" y2="330" stroke="#fff" stroke-width="4" opacity=".75"/>' for x in range(50, 690, 40)) + ''.join(f'<line x1="20" y1="{y}" x2="700" y2="{y}" stroke="#fff" stroke-width="4" opacity=".75"/>' for y in range(50, 330, 40))
@@ -224,8 +228,8 @@ class Kit:
         if ruins: raise SystemExit(f'efeito fora da biblioteca: {ruins}')
         F.main(C, [(s.t(a), s.t(b), m) for a, b, m in musica])
 
-def thumb(proj, linhas, pill, jogadores, sun=('#ffe36a', '#2fbf71'), taca=None):
-    """capa 1080x1920 no mesmo estilo"""
+def thumb(proj, linhas, pill, jogadores, sun=('#ffe36a', '#2fbf71'), taca=None, fundo=None):
+    """capa 1080x1920 no mesmo estilo. fundo: SVG pronto (estadio(...), bg_city, cenário do vídeo); sem ele usa os raios nas cores de `sun`. Variar entre vídeos."""
     import asyncio
     from pathlib import Path
     from playwright.async_api import async_playwright
@@ -238,15 +242,15 @@ def thumb(proj, linhas, pill, jogadores, sun=('#ffe36a', '#2fbf71'), taca=None):
     T = os.path.join(proj, '_thumb_tmp'); os.makedirs(T, exist_ok=True)
     font = Path(os.path.dirname(os.path.abspath(__file__)), '..', 'fonts', 'Poppins-Bold.ttf').resolve().as_uri()
     ln = ''.join(f'<div class="t" style="top:{290 + 122 * k}px;color:{c};font-size:{sz}px">{t}</div>' for k, (t, c, sz) in enumerate(linhas))
-    extra = at(ball(160), 40, 880, -12) + (at(TACA[taca](), 850, 860, 10) if taca else at(ball(120), 900, 900, 14))
+    extra = at(ball(160), 40, 880, -12) + (at(TACA[taca](), 815, 860, 10) if taca else at(ball(120), 900, 900, 14))
     html = f'''<html><head><meta charset="utf-8"><style>@font-face{{font-family:Pop;src:url({font})}}
 body{{margin:0}}#r{{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Pop}}
 .ch{{position:absolute;overflow:visible}} .bg{{position:absolute;left:0;top:0}}
 .t{{position:absolute;left:0;width:1080px;text-align:center;line-height:1.02;white-space:nowrap;-webkit-text-stroke:18px #14101c;paint-order:stroke fill;text-shadow:0 10px 0 rgba(20,16,28,.45)}}
-.pill{{position:absolute;left:50%;translate:-50% 0;background:#22213a;border:8px solid #f4f0e8;border-radius:70px;padding:8px 46px 14px;color:#ffd23f;font-size:{_fit(pill[1], 80, 860)}px;line-height:1.15;white-space:nowrap}}
+.pill{{position:absolute;left:50%;translate:-50% 0;background:#22213a;border:8px solid #f4f0e8;border-radius:70px;padding:8px 46px 14px;color:#ffd23f;font-size:{_fit(pill[1], 80, 860)}px;line-height:1.15;white-space:nowrap;text-align:center}}
 .pill span{{display:block;color:#f4f0e8;font-size:28px;letter-spacing:3px;text-align:center}}
 .ft{{position:absolute;left:50%;translate:-50% 0;bottom:120px;background:#14101c;color:#fff;font-size:40px;letter-spacing:4px;padding:10px 34px;border-radius:16px;white-space:nowrap}}
-</style></head><body><div id="r">{F.bg_sunburst(*sun)}{extra}{ln}<div class="pill" style="top:668px;rotate:-4deg"><span>{pill[0]}</span>{pill[1]}</div>{frente}<div class="ft">OUTRA REALIDADE</div></div></body></html>'''
+</style></head><body><div id="r">{fundo or F.bg_sunburst(*sun)}{extra}{ln}<div class="pill" style="top:668px;rotate:-4deg"><span>{pill[0]}</span>{pill[1]}</div>{frente}<div class="ft">OUTRA REALIDADE</div></div></body></html>'''
     open(os.path.join(T, 'thumb.html'), 'w', encoding='utf-8').write(html)
     async def main():
         async with async_playwright() as p:
