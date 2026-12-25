@@ -27,29 +27,6 @@ COLS = ('#ffd23f', '#ffffff', '#2fbf71', '#4a9be8', '#ef6fa2')
 SOUND = {'drop': 'fx_drop', 'slide': 'fx_slide', 'stamp': 'stamp', 'flip': 'fx_flip', 'spring': 'fx_spring'}
 
 
-def sfx_extra():
-    """sons das transições e entradas (rng próprio: não altera o som dos outros efeitos)"""
-    from scipy.signal import butter, sosfilt
-    SR = 48000; rng = np.random.default_rng(11)
-    tt = lambda d: np.arange(int(SR * d)) / SR
-    bp = lambda x, a, b: sosfilt(butter(2, [a, b], 'band', fs=SR, output='sos'), x)
-    sweep = lambda f0, f1, x: np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * x / x[-1]) / SR)
-    noise = lambda x: rng.standard_normal(len(x))
-    L = {}
-    x = tt(D); e = np.sin(np.pi * x / D)
-    L['fx_whip'] = (bp(noise(x), 500, 3000) * (1 - x / D) + bp(noise(x), 2000, 8000) * x / D) * e ** 3
-    L['fx_zoom'] = (bp(noise(x), 200, 1800) * 0.6 + sweep(120, 620, x) * 0.5) * e ** 2
-    L['fx_iris'] = (sweep(320, 1250, x) + 0.35 * sweep(640, 2500, x)) * e ** 2 * 0.6 + bp(noise(x), 1500, 6000) * e ** 4 * 0.4
-    L['fx_band'] = bp(noise(x), 1200, 6500) * e ** 2 * (0.7 + 0.3 * np.sin(2 * np.pi * 22 * x))
-    x = tt(0.3); L['fx_drop'] = sweep(900, 240, x) * np.exp(-x * 11) * np.minimum(1, x / 0.01)
-    x = tt(0.24); L['fx_slide'] = bp(noise(x), 900, 4000) * np.sin(np.pi * x / 0.24) ** 2 * 0.8 + sweep(500, 900, x) * np.exp(-x * 14) * 0.25
-    x = tt(0.14); L['fx_flip'] = bp(noise(x), 1500, 7000) * (np.exp(-x * 45) + 0.7 * np.exp(-np.maximum(0, x - 0.07) * 55) * (x > 0.07))
-    x = tt(0.32); L['fx_spring'] = np.sin(2 * np.pi * np.cumsum(380 + 420 * x / 0.32 + 90 * np.sin(2 * np.pi * 16 * x) * np.exp(-x * 7)) / SR) * np.exp(-x * 9)
-    x = tt(0.55); L['fx_sparkle'] = sum(np.sin(2 * np.pi * f * x) * np.exp(-np.maximum(0, x - d) * 13) * (x > d) for f, d in ((2637, 0), (3136, .05), (3951, .1), (4699, .15))) * 0.4
-    x = tt(0.3); L['fx_ring'] = np.sin(2 * np.pi * (140 + 500 * np.exp(-x * 30)) * x) * np.exp(-x * 13) + bp(noise(x), 2500, 8000) * np.exp(-x * 28) * 0.4
-    return L
-
-
 def _hits(px, py, boxes, pad=0):
     return any(a - pad <= px <= c + pad and b - pad <= py <= d + pad for a, b, c, d in boxes)
 
@@ -299,14 +276,7 @@ def enable(C, styles=('whip', 'zoom', 'iris', 'band'), gap=2.4, entrances=True, 
         M.apply(); return build(*a, **k)
 
     def mix_(*a, **k):
-        import longaudio as LA
-        M.apply()
-        base = LA.sfx_lib
-        LA.sfx_lib = lambda: {**base(), **sfx_extra()}
-        try:
-            return mix(*a, **k)
-        finally:
-            LA.sfx_lib = base
+        M.apply(); return mix(*a, **k)          # os sons fx_* moram no sfxbank
 
     C.build, C.mix = build_, mix_
     return M

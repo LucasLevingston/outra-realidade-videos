@@ -37,6 +37,9 @@ cp PROJ/chunks/part_000.mp4 PROJ/render_bg.mp4     # (concat dos blocos, se houv
 python3 $E/hyperframes.py PROJ build                 # legenda karaokê, rótulos, balões e flashes em HTML+GSAP
 python3 $E/hyperframes.py PROJ render OUT.mp4        # render HyperFrames (~2 min) + áudio = mix do longaudio
 ```
+
+Efeitos sonoros: `py/sfxbank.py` (sintetizados por código, várias variações de timbre por nome; o mix faz o rodízio semeado pelo nome do projeto). Além dos nomes antigos há `slide_up slide_down scratch rimshot xylo spring splash squeak gasp wow sad_trombone brake bikebell bubble cork tada punch`.
+
 No Short, o motor desenha só o mundo 3D, os personagens e a câmera; o HyperFrames compõe por cima tudo o que é texto. Conferir sempre a folha (`sheet`) e alguns quadros do MP4 final.
 Tempo: Short ≈ 5–8 min no total; longo de 28 min ≈ 1 h de render com 2 processos.
 

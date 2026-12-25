@@ -4,6 +4,7 @@ import sys, os, json, re, subprocess
 import numpy as np, scipy.io.wavfile as wf
 from scipy.signal import butter, sosfilt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sfxbank
 SR = 48000
 rng = np.random.default_rng(3)
 
@@ -194,62 +195,21 @@ def music_block(mood, dur):
     return out[:int(SR * dur)]
 
 def sfx_lib():
-    L = {}
-    x = tt(0.5); L['whoosh'] = bp(rng.standard_normal(len(x)), 300, 2500) * np.sin(np.pi * x / 0.5) ** 2
-    x = tt(0.09); L['pop'] = np.sin(2 * np.pi * (300 + 1300 * x / 0.09) * x) * np.sin(np.pi * x / 0.09)
-    x = tt(0.7); L['ting'] = (np.sin(2 * np.pi * 1760 * x) + 0.5 * np.sin(2 * np.pi * 2640 * x)) * np.exp(-x * 8)
-    x = tt(0.5); L['thud'] = np.sin(2 * np.pi * (55 + 60 * np.exp(-x * 25)) * x) * np.exp(-x * 9) + lp(rng.standard_normal(len(x)), 800) * np.exp(-x * 16) * 0.5
-    x = tt(2.5); L['thunder'] = lp(rng.standard_normal(len(x)), 300) * np.exp(-x * 1.4) * (1 + 0.5 * np.sin(2 * np.pi * 7 * x)) + np.sin(2 * np.pi * (40 + 30 * np.exp(-x * 3)) * x) * np.exp(-x * 2)
-    x = tt(1.6); L['chime'] = sum(np.sin(2 * np.pi * mid(n) * x) * np.exp(-x * 2.2) for n in (72, 76, 79, 84)) * 0.5
-    x = tt(0.45); L['boing'] = np.sin(2 * np.pi * np.cumsum(180 + 220 * np.sin(2 * np.pi * 9 * x) * np.exp(-x * 4)) / SR) * np.exp(-x * 6)
-    x = tt(0.35); L['notif'] = np.concatenate([np.sin(2 * np.pi * 988 * tt(0.12)) * np.exp(-tt(0.12) * 20), np.sin(2 * np.pi * 1319 * tt(0.23)) * np.exp(-tt(0.23) * 12)])
-    x = tt(0.04); L['click'] = hp(rng.standard_normal(len(x)), 2000) * np.exp(-x * 150)
-    L['typing'] = np.zeros(int(SR * 0.9))
-    for k in range(9): add(L['typing'], L['click'] * (0.6 + 0.4 * rng.random()), k * 0.09 + rng.random() * 0.03)
-    x = tt(0.08); L['tick'] = np.sin(2 * np.pi * 2200 * x) * np.exp(-x * 80)
-    x = tt(0.3); L['coin'] = np.concatenate([np.sign(np.sin(2 * np.pi * 988 * tt(0.07))) * 0.4, np.sign(np.sin(2 * np.pi * 1319 * tt(0.23))) * np.exp(-tt(0.23) * 9) * 0.4])
-    x = tt(0.6); L['cash'] = (np.sin(2 * np.pi * 2093 * x) + np.sin(2 * np.pi * 2637 * x)) * np.exp(-x * 7) * 0.5
-    x = tt(0.4); L['buzz'] = np.sign(np.sin(2 * np.pi * 110 * x)) * np.minimum(1, (0.4 - x) / 0.05) * 0.5
-    x = tt(0.35); L['glitch'] = np.sign(np.sin(2 * np.pi * np.cumsum(400 + 900 * rng.random(len(x))) / SR)) * (np.floor(x * 40) % 2) * 0.35
-    x = tt(0.5); L['slam'] = lp(rng.standard_normal(len(x)), 900) * np.exp(-x * 14) + np.sin(2 * np.pi * 70 * x) * np.exp(-x * 10)
-    x = tt(0.28); L['cough'] = bp(rng.standard_normal(len(x)), 300, 1800) * (np.exp(-x * 18) + 0.6 * np.exp(-np.maximum(0, x - 0.12) * 22) * (x > 0.12))
-    x = tt(1.2); L['riser'] = bp(rng.standard_normal(len(x)), 500, 5000) * (x / 1.2) ** 2 + np.sin(2 * np.pi * np.cumsum(200 + 600 * x / 1.2) / SR) * (x / 1.2) * 0.3
-    x = tt(0.5); L['sparkle'] = sum(np.sin(2 * np.pi * f * x) * np.exp(-np.maximum(0, x - d) * 12) * (x > d) for f, d in ((2349, 0), (2794, 0.06), (3136, 0.12))) * 0.5
-    x = tt(0.25); L['wrong'] = np.sin(2 * np.pi * 220 * x) * np.sign(np.sin(2 * np.pi * 5 * x + 0.3)) * np.exp(-x * 4) * 0.6
-    x = tt(1.8); L['crowd'] = bp(rng.standard_normal(len(x)), 300, 3000) * np.sin(np.pi * x / 1.8) ** 1.5 * (1 + 0.25 * np.sin(2 * np.pi * 3 * x)) * 0.7
-    x = tt(2.2); L['cheer'] = (bp(rng.standard_normal(len(x)), 400, 4000) * np.minimum(1, x / 0.15) * np.exp(-x * 1.1) * (1 + 0.3 * np.sin(2 * np.pi * 5 * x))
-                               + sum(np.sin(2 * np.pi * np.cumsum(f + 40 * np.sin(2 * np.pi * (3 + i) * x)) / SR) for i, f in enumerate((520, 640, 760))) * np.exp(-x * 1.6) * 0.06)
-    # ---- efeitos de acontecimento (chute, apito, bichos, sino, câmera, carimbo, palmas, bebê, buzina, pipa)
-    def env(x, k): return np.exp(-x * k)
-    x = tt(0.22); L['kick'] = np.sin(2 * np.pi * (70 + 140 * env(x, 40)) * x) * env(x, 18) + hp(rng.standard_normal(len(x)), 1500) * env(x, 90) * 0.6
-    x = tt(0.75); L['whistle'] = np.sin(2 * np.pi * np.cumsum(2900 + 180 * np.sign(np.sin(2 * np.pi * 32 * x))) / SR) * np.minimum(1, x / 0.02) * np.minimum(1, (0.75 - x) / 0.08) * 0.7
-    x = tt(0.6); L['bird'] = sum(np.sin(2 * np.pi * np.cumsum(3200 + 1400 * np.clip((x - d) / 0.09, 0, 1)) / SR) * ((x > d) & (x < d + 0.09)) for d in (0.0, 0.16, 0.38)) * 0.6
-    x = tt(0.5); L['dog'] = sum(bp(np.sign(np.sin(2 * np.pi * np.cumsum(420 - 700 * np.clip(x - d, 0, 0.12)) / SR)) + rng.standard_normal(len(x)) * 0.4, 300, 1700) * ((x > d) & (x < d + 0.13)) for d in (0.0, 0.24))
-    x = tt(0.7); L['chicken'] = sum(bp(np.sign(np.sin(2 * np.pi * np.cumsum(f + 300 * np.clip(x - d, 0, 0.1)) / SR)), 600, 2600) * ((x > d) & (x < d + w)) for d, w, f in ((0, .07, 500), (.13, .07, 520), (.27, .3, 640))) * 0.6
-    x = tt(2.2); L['bell'] = sum(a * np.sin(2 * np.pi * f * x) * env(x, k) for f, a, k in ((392, 1, 1.6), (784, .5, 2.4), (1067, .35, 3), (1568, .2, 4)))
-    x = tt(0.28); L['camera'] = hp(rng.standard_normal(len(x)), 1800) * (env(x, 120) + 0.8 * env(np.maximum(0, x - 0.11), 90) * (x > 0.11))
-    x = tt(0.4); L['stamp'] = np.sin(2 * np.pi * (90 + 90 * env(x, 30)) * x) * env(x, 14) + bp(rng.standard_normal(len(x)), 800, 3000) * env(x, 45) * 0.8
-    L['applause'] = np.zeros(int(SR * 2.4)); clap = bp(rng.standard_normal(int(SR * 0.03)), 900, 4000) * env(tt(0.03), 130)
-    for _ in range(260):
-        t_ = rng.random() * 2.3; add(L['applause'], clap, t_, float(np.sin(np.pi * t_ / 2.4)) * (0.4 + 0.6 * rng.random()))
-    x = tt(1.1); L['baby'] = np.sin(2 * np.pi * np.cumsum(520 + 160 * np.sin(np.pi * x / 1.1) + 18 * np.sin(2 * np.pi * 7 * x)) / SR) * np.sin(np.pi * x / 1.1) * (1 + 0.5 * np.sign(np.sin(2 * np.pi * 2.6 * x))) * 0.5
-    x = tt(0.45); L['horn'] = (np.sign(np.sin(2 * np.pi * 370 * x)) + np.sign(np.sin(2 * np.pi * 466 * x))) * np.minimum(1, (0.45 - x) / 0.05) * 0.3
-    x = tt(0.45); L['swish'] = hp(rng.standard_normal(len(x)), 1200) * np.sin(np.pi * x / 0.45) ** 4
-    x = tt(0.9); L['drumroll'] = bp(rng.standard_normal(len(x)), 150, 2500) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 14 * x))) * (0.3 + 0.7 * x / 0.9)
-    return L
+    """compatível: nome -> som (variação 0). O mix usa sfxbank.Picker para variar a cada ocorrência."""
+    return sfxbank.lib()
 
-def _vida_ambiente(kind, a):
+def _vida_ambiente(kind, a, banco):
     """acontecimentos soltos por cima do ruído de fundo, para o lugar soar vivo"""
     events = {'street': (('bird', .55), ('dog', .3), ('bird', .4), ('horn', .18)), 'stadium': (('applause', .55), ('whistle', .14), ('cheer', .35)),
               'room': (('click', .5), ('ting', .12), ('click', .35))}.get(kind)
     if not events: return a
-    L = sfx_lib(); t = 0.5; k = int(len(a) % len(events))
+    t = 0.5; k = int(len(a) % len(events))
     while t < len(a) / SR - 0.8:
-        name, g = events[k % len(events)]; y = L[name]
-        add(a, y / (np.max(np.abs(y)) + 1e-9) * g * 0.6, t); t += 1.3 + 0.9 * rng.random(); k += 1
+        name, g = events[k % len(events)]
+        add(a, banco.pick(name, t) * g * 0.6, t); t += 1.3 + 0.9 * rng.random(); k += 1
     return a
 
-def ambience(kind, dur):
+def ambience(kind, dur, banco=None):
     x = tt(dur); n = rng.standard_normal(len(x))
     if kind == 'waves': a = lp(n, 500) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.12 * x) ** 2)
     elif kind == 'rain': a = hp(n, 2500) * 0.6 + lp(n, 400) * 0.4
@@ -257,7 +217,7 @@ def ambience(kind, dur):
     elif kind == 'street': a = bp(n, 200, 1200) * 0.4
     elif kind == 'stadium': a = bp(n, 250, 2500) * 0.5 * (0.8 + 0.2 * np.sin(2 * np.pi * 0.4 * x))
     else: a = lp(n, 120) * 0.2
-    a = _vida_ambiente(kind, a)
+    a = _vida_ambiente(kind, a, banco or sfxbank.Picker(f'{kind}/{dur:.2f}'))
     fade = np.minimum(1, np.minimum(x / 0.3, (dur - x) / 0.3))
     return a * fade
 
@@ -276,29 +236,32 @@ def build(proj):
         blk = music_block(getattr(S, 'MOOD', None) or getattr(S, 'SEGMOOD', {}).get(sg['seg']) or SEGMOOD.get(sg['seg'], 'night'), en - st + 1.5)
         x = np.arange(len(blk)) / SR; fade = np.minimum(1, np.minimum(x / 1.2, (len(blk) / SR - x) / 1.5))
         add(mus, blk * fade, st)
-    L = sfx_lib()
+    nome_proj = os.path.basename(os.path.abspath(proj))
+    banco, banco_amb = sfxbank.Picker(nome_proj), sfxbank.Picker(nome_proj + '/ambiente')
+    ev = []                                              # (t, efeito, ganho)
     prev = None
     for sc in scenes:
         set_ = sc['spec']['set']
         if prev is not None and (set_ != prev['spec']['set'] or sc['spec']['cam'] != prev['spec']['cam']):
-            add(sfx, L['whoosh'], sc['t0'] - 0.25, 0.5)
-        for lb in sc['labels']: add(sfx, L['pop'], sc['t0'] + lb['t'], 0.5)
-        for (t, a) in sc.get('shake', []): add(sfx, L['thud'], t, 1.0)
-        for t in sc.get('flash_abs', []): add(sfx, L['thunder'], t, 1.0)
+            ev.append((sc['t0'] - 0.25, 'whoosh', 0.5))
+        for lb in sc['labels']: ev.append((sc['t0'] + lb['t'], 'pop', 0.5))
+        for (t, a) in sc.get('shake', []): ev.append((t, 'thud', 1.0))
+        for t in sc.get('flash_abs', []): ev.append((t, 'thunder', 1.0))
         dur = sc['t1'] - sc['t0']
         kind = 'rain' if 'rain' in sc['fx'] else ('waves' if set_ in ('beach', 'harbor') else ('street' if set_ == 'street' else ('stadium' if set_ == 'stadium' else ('room' if set_ not in ('space',) else 'space'))))
-        add(amb, ambience(kind, dur + 0.3), sc['t0'], 1.0 if kind != 'rain' else 1.6)
+        add(amb, ambience(kind, dur + 0.3, banco_amb), sc['t0'], 1.0 if kind != 'rain' else 1.6)
         prev = sc
     for sg in P['segs'][1:]:
-        add(sfx, L['chime'], sg['start'] - longform.GAP + 0.1, 0.8)
+        ev.append((sg['start'] - longform.GAP + 0.1, 'chime', 0.8))
     # efeitos ligados a palavras da fala: SFX = [('palavra' ou 'palavra#n', 'efeito'[, ganho]), ...]
     seen = {}
     for item in getattr(S, 'SFX', []):
         w, ef = item[0], item[1]; g = item[2] if len(item) > 2 else 0.8
         base, n = (w.split('#') + ['1'])[:2]; n = int(n)
         hits = [x[1] for x in P['words'] if longform.norm(x[0]).startswith(longform.norm(base))]
-        if len(hits) >= n and ef in L: add(sfx, L[ef], hits[n - 1] - 0.08, g)
+        if len(hits) >= n and ef in sfxbank.BANK: ev.append((hits[n - 1] - 0.08, ef, g))
         else: print('SFX sem âncora:', w, ef)
+    for t, ef, g in sorted(ev): add(sfx, banco.pick(ef, t), t, g)
     sting = getattr(S, 'STING', None)
     if sting:
         ts = next((w[1] for w in P['words'] if longform.norm(w[0]).startswith(longform.norm(sting))), None)

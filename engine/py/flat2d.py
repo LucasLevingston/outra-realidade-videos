@@ -803,12 +803,14 @@ class Comp:
             if k > 0: env[:f] = np.linspace(0, 1, f)
             if k < len(music) - 1: env[-f:] = np.minimum(env[-f:], np.linspace(1, 0, f))
             mus[int(a0 * SR):int(a0 * SR) + n] += blk[:n] * env
-        L = LA.sfx_lib(); fx = np.zeros(N + SR * 3)
+        nome_proj = os.path.basename(os.path.abspath(s.proj))
+        banco, banco_amb = LA.sfxbank.Picker(nome_proj), LA.sfxbank.Picker(nome_proj + '/ambiente')
+        fx = np.zeros(N + SR * 3)
         for t, name, vol in sorted(s.sfx_list):
-            if name in L: LA.add(fx, L[name] / (np.max(np.abs(L[name])) + 1e-9) * vol, t)
+            if name in LA.sfxbank.BANK: LA.add(fx, banco.pick(name, t) * vol, t)
         amb = np.zeros(N + SR)
         for a, b, kind in s.amb:
-            LA.add(amb, LA.ambience(kind, b - a) * 0.5, a)
+            LA.add(amb, LA.ambience(kind, b - a, banco_amb) * 0.5, a)
         fx = fx[:N] + amb[:N] * 0.35
         Wn = int(0.05 * SR); nw = N // Wn
         wr = lambda x: np.sqrt(np.mean(x[:nw * Wn].reshape(nw, Wn) ** 2, axis=1) + 1e-12)
